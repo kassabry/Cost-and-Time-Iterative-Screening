@@ -1,0 +1,791 @@
+import numpy as np
+import pandas as pd
+import torch
+from botorch.models import SingleTaskGP
+from botorch.fit import fit_gpytorch_mll
+from gpytorch.mlls import ExactMarginalLogLikelihood
+from botorch.acquisition import UpperConfidenceBound, ExpectedImprovement
+import torch.nn as nn
+# import torch.nn.functional as F
+import random
+from sklearn.ensemble import RandomForestClassifier
+from typing import Optional, Tuple, List
+from rdkit import Chem, DataStructs
+from rdkit.Chem import AllChem
+from joblib import dump, load
+import time
+import gc
+
+
+class BatchedBayesianOptimizer:
+    '''
+    Memory-optimized version of FastBayesianOptimizer.
+
+    '''
+    
+    def __init__(self, 
+                 candidate_df: pd.DataFrame,
+                 feature_columns: List[str],
+                 target_column: str,
+                 true_column: str,
+                 training_data: pd.DataFrame, 
+                 initialization_data: pd.DataFrame, 
+                 smiles_column: str = 'SMILES', 
+                 diversity_column: str = 'Diversity',
+                 acquisition_func: str = 'ucb',
+                 fingerprint_length: int = 1024,
+                 pruning : bool = True,
+                 pruning_amount : int = 10000,
+                 oversampling_method : str = 'bayesian',
+                 oversampling_amount : int = 250,
+                 xi: float = 0.01,
+                 beta: float = 2.0,
+                 device: str = 'cpu',
+                 refit_interval: int = 1,
+                 random_state: Optional[int] = None,
+                 chunk_size: int = 1000):  # chunk size for GP
+        
+        # Use reference instead of copy to save memory
+        self.candidate_df = candidate_df 
+        self.feature_columns = feature_columns
+        self.target_column = target_column
+        self.smiles_column = smiles_column
+        self.true_column = true_column
+        self.diversity_column = diversity_column
+        self.fingerprint_length = fingerprint_length
+        self.mol_index_column = 'Observed_Index'
+        self.chunk_size = chunk_size 
+        
+        self.training_data = training_data
+        self.initialization_data = initialization_data
+        ## Add the next 3 into init values
+        self.filtering = 'rf'
+        self.pruning = pruning
+        self.pruning_to_keep = pruning_amount
+        
+        self.acquisition_func = acquisition_func
+        self.xi = xi
+        self.beta = beta
+        self.device = torch.device(device)
+        print(f'Device: {self.device}')
+        self.refit_interval = refit_interval
+        self.iterations_since_fit = 0
+        self.random_state = random_state
+        self.rng = np.random.RandomState(random_state)
+        
+        self.rf = RandomForestClassifier(n_estimators=8000, max_features='log2', min_samples_leaf=1, class_weight='balanced', n_jobs=-1)
+        self.intitalize_nn()
+
+        self.fpgen = AllChem.GetRDKitFPGenerator(fpSize=fingerprint_length)
+        
+        # Initialize tracking attributes
+        self.observed_df = pd.DataFrame(columns=candidate_df.columns)
+        self.iteration_observed_df = pd.DataFrame(columns=candidate_df.columns)
+        self.representative_df = pd.DataFrame(columns=candidate_df.columns)
+        self.pending_suggestions = pd.DataFrame(columns=candidate_df.columns)
+        
+        self.timers = {}
+        self.timers['Fitting Time'] = []
+        self.timers['Batch Suggestion Time'] = []
+        self.timers['Update Model Time'] = []
+        
+        self.uncertainties = []
+        self.model = None
+
+        self.oversampling_amount = oversampling_amount
+        self.oversampling_method = oversampling_method #'bayesian' or 'random'
+        
+        # Set random seeds
+        if random_state is not None:
+            torch.manual_seed(random_state)
+            np.random.seed(random_state)
+    
+    def fit_gp(self) -> None:
+        '''
+        Fit standard GP using MLE.
+        '''
+        if len(self.observed_df) == 0:
+            raise RuntimeError("No observations available. Initialize first.")
+        
+        # Convert data to torch tensors
+        X = torch.from_numpy(self.observed_df[self.feature_columns].to_numpy(dtype=np.float32)).double().to(self.device)
+
+        y = torch.from_numpy(self.observed_df[self.target_column].to_numpy(dtype=np.float32)).double().to(self.device).unsqueeze(-1) 
+        
+        # Normalize targets
+        y_mean = y.mean()
+        y_std = y.std()
+        if y_std > 0:
+            y_normalized = (y - y_mean) / y_std
+        else:
+            y_normalized = y - y_mean
+        
+        self.y_mean = y_mean.item()
+        self.y_std = y_std.item() if y_std > 0 else 1.0
+        
+        # Create standard GP model
+        self.model = SingleTaskGP(
+            train_X=X,
+            train_Y=y_normalized,
+            covar_module=None
+        )
+        
+        # Fit using MLE
+        mll = ExactMarginalLogLikelihood(self.model.likelihood, self.model)
+        fit_gpytorch_mll(mll)
+        
+        print(f"GP fitted with {len(X)} observations")
+    
+    def get_posterior_stats_chunked(self, X: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+        '''
+        Get mean and std from GP posterior in chunks to avoid memory explosion.
+        
+        This is the critical memory optimization for large candidate sets.
+        '''
+        if self.model is None:
+            raise RuntimeError("Model not fitted. Call fit_gp first.")
+        
+        n_samples = len(X)
+        means = np.zeros(n_samples, dtype=np.float64)
+        stds = np.zeros(n_samples, dtype=np.float64)
+        
+        print(f"Processing {n_samples} candidates in chunks of {self.chunk_size}...")
+        
+        # Process in chunks
+        for i in range(0, n_samples, self.chunk_size):
+            end_idx = min(i + self.chunk_size, n_samples)
+            X_chunk = torch.tensor(X[i:end_idx], dtype=torch.double, device=self.device)
+            
+            with torch.no_grad():
+                posterior = self.model.posterior(X_chunk)
+                means[i:end_idx] = posterior.mean.cpu().numpy().flatten()
+                variance = posterior.variance.cpu().numpy().flatten()
+                stds[i:end_idx] = np.sqrt(variance)
+            
+            # Clear GPU memory if using CUDA
+            if self.device.type == 'cuda':
+                torch.cuda.empty_cache()
+            
+            # Progress indicator
+            if (i // self.chunk_size) % 10 == 0:
+                print(f"  Processed {end_idx}/{n_samples} candidates...")
+        
+        # Denormalize
+        means = means * self.y_std + self.y_mean
+        stds = stds * self.y_std
+        
+        return means, stds
+    
+    def get_posterior_stats(self, X: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+        '''
+        Now calls chunked version by default.
+        '''
+        return self.get_posterior_stats_chunked(X)
+    
+    def acquisition_chunked(self, X: np.ndarray) -> np.ndarray:
+        '''
+        Compute acquisition function values in chunks.
+        '''
+        if self.model is None:
+            raise RuntimeError("Model not fitted.")
+        
+        n_samples = len(X)
+        acq_values = np.zeros(n_samples, dtype=np.float64)
+        
+        for i in range(0, n_samples, self.chunk_size):
+            end_idx = min(i + self.chunk_size, n_samples)
+            X_chunk = torch.tensor(X[i:end_idx], dtype=torch.double, device=self.device)
+            
+            if self.acquisition_func == 'ei':
+                y_best = self.observed_df[self.target_column].max()
+                y_best_normalized = (y_best - self.y_mean) / self.y_std
+                
+                acq_func = ExpectedImprovement(
+                    model=self.model,
+                    best_f=y_best_normalized,
+                    maximize=True
+                )
+                
+                with torch.no_grad():
+                    acq_values[i:end_idx] = acq_func(X_chunk.unsqueeze(-2)).cpu().numpy().flatten()
+                
+            elif self.acquisition_func == 'ucb':
+                acq_func = UpperConfidenceBound(
+                    model=self.model,
+                    beta=self.beta
+                )
+                
+                with torch.no_grad():
+                    acq_values[i:end_idx] = acq_func(X_chunk.unsqueeze(-2)).cpu().numpy().flatten()
+            
+            # Clear GPU memory if using CUDA
+            if self.device.type == 'cuda':
+                torch.cuda.empty_cache()
+        
+        return acq_values
+    
+    def acquisition(self, X: np.ndarray) -> np.ndarray:
+        '''
+        Calls chunked version by default.
+        '''
+        return self.acquisition_chunked(X)
+    
+    def initialize_random(self, n_samples: int = 5) -> None:
+        '''Initialize with random samples.'''
+        if n_samples <= 0:
+            raise ValueError("n_samples must be positive")
+        if n_samples > len(self.candidate_df):
+            raise ValueError("n_samples cannot exceed available candidates")
+        
+        initial_samples = self.candidate_df.sample(n_samples, random_state=self.rng)
+        self.observed_df = initial_samples.copy()
+    
+    def initialize_with_data(self) -> None:
+        '''Initialize the Optimizer with Data.'''
+        self.observed_df = self.initialization_data.copy()
+
+    def initialize_optimizer(self, initial_samples: int = 100):
+        ''' Initialize the Optimizer '''
+
+        if(len(self.initialization_data) != 0):
+            self.initialize_with_data()
+        else:
+            self.initialize_random(initial_samples)
+        
+        for idx, row in self.observed_df.iterrows():
+            
+            try:
+                pred = self.rf.predict_proba(row[self.feature_columns].values.reshape(1, -1))[0][1]
+            except:
+                print('Random Forest did not see a postive value. The predictions may be inaccurate. ')
+                pred = self.rf.predict_proba(row[self.feature_columns].values.reshape(1, -1))[0][0]
+
+            self.observed_df.at[idx, self.target_column] = pred
+
+    def train_rf(self, X, Y):
+        ''' Train the RF model to be used as the true objective function in prediction. '''
+
+        self.rf.fit(X, Y)
+
+    def update_rf(self):
+        '''Update the Random Forest model.'''
+        print(f"Updating RF with {len(self.training_data)} training samples...")
+        
+        X_train = self.training_data[self.feature_columns].values.reshape(
+            len(self.training_data[self.feature_columns].values), -1
+        )
+        y_train = pd.to_numeric(
+            self.training_data[self.true_column], errors='coerce'
+        ).astype(int).to_numpy()
+        
+        self.rf.fit(X_train, y_train)
+        print("RF updated successfully")
+    
+    def tanimoto_dissimilarity(self, X, Y, X_batch_size=50, Y_batch_size=50):
+        
+        """
+            Computes tanimoto dissimilarity between two vectors. 
+        """
+        n_features = X.shape[-1]
+        if X.ndim == 1:
+            X = X.reshape(-1, n_features)
+        if Y.ndim == 1:
+            Y = Y.reshape(-1, n_features)    
+        tan_sim = []
+        X_total_batches = X.shape[0] // X_batch_size + 1
+        Y_total_batches = Y.shape[0] // Y_batch_size + 1
+        for X_batch_i in range(X_total_batches):
+            X_start_idx = X_batch_i*X_batch_size
+            X_end_idx = min((X_batch_i+1)*X_batch_size, X.shape[0])
+            X_batch = X[X_start_idx:X_end_idx,:].astype(np.float32)
+            for Y_batch_i in range(Y_total_batches):
+                Y_start_idx = Y_batch_i*Y_batch_size
+                Y_end_idx = min((Y_batch_i+1)*Y_batch_size, Y.shape[0])
+                Y_batch = Y[Y_start_idx:Y_end_idx,:].astype(np.float32)
+                
+                # adapted from: https://github.com/deepchem/deepchem/blob/2531eca8564c1dc68910d791b0bcd91fd586afb9/deepchem/trans/transformers.py#L752
+                numerator = np.dot(X_batch, Y_batch.T).flatten() # equivalent to np.bitwise_and(X_batch, Y_batch), axis=1)
+                denominator = n_features - np.dot(1-X_batch, (1-Y_batch).T).flatten() # np.sum(np.bitwise_or(X_rep, Y_rep), axis=1)
+                
+                tan_sim.append(numerator / denominator)
+        tan_sim = np.hstack(tan_sim)
+        return 1.0 - tan_sim
+    
+    def calculate_diversity(self, X):
+        ''' Calculate the diversity of a point relative to the rest of observed points -- helper function to the eval_function_w_diversity'''
+        dissimilarity = self.tanimoto_dissimilarity(X, self.observed_df[self.feature_columns].values).reshape(1, self.observed_df.shape[0])
+        
+        return np.average(dissimilarity)
+    
+    def scoring_function(self, row):
+        '''Scoring function for molecules.'''
+        alpha = 0.7
+        beta = -0.1
+        delta = 0.3
+        
+        activity = row['Predicted_Activity']
+        uncertainty = row['Uncertainty']
+        diversity = row[self.diversity_column] if self.diversity_column in row.index else 0
+        
+        score = alpha * activity + beta * uncertainty + delta * diversity
+        return score
+    
+    def select_top_batched_mols(self, suggestions, n_top: int = 5):
+        ''' Selects the top amount of molecules after oversampling the bayesian optimizer'''
+
+        sorted_suggestions = suggestions.sort_values(by=[self.target_column], ascending=False)[:n_top]
+
+        return sorted_suggestions
+    
+    def suggest_batch(self, n_suggestions: int = 5, 
+                     diversity_weight: float = 0.3) -> pd.DataFrame:
+        '''
+        Suggest a batch of molecules efficiently with memory optimizations.
+        '''
+        print(f"\n=== Suggesting batch of {self.oversampling_amount} molecules ===")
+        print("Fitting the Optimizer.")
+        
+        start_fit = time.time()
+        
+        # Fit GP once
+        self.fit_gp()
+        
+        fit_time = time.time() - start_fit
+        self.timers['Fitting Time'].append(fit_time)
+        print(f"Finished fitting the Optimizer.")
+        print(f"Fitting Time: {fit_time:.2f}s")
+
+        if self.pruning:
+            print(f'Prefiltering Candidates from {len(self.candidate_df)} to {self.pruning_to_keep}')
+            selected_global = self.prefilter_candidates(n_keep=self.pruning_to_keep)
+            #self.candidate_df = self.candidate_df.iloc[selected_global]
+            candidate_X = self.candidate_df.iloc[selected_global][self.feature_columns].values
+        else:
+            candidate_X = self.candidate_df[self.feature_columns].values
+        
+        means, stds = self.get_posterior_stats_chunked(candidate_X)
+        
+        # Exclude already observed points
+        observed_X = self.observed_df[self.feature_columns].values
+        is_new = ~np.any(np.all(candidate_X[:, None] == observed_X, axis=-1), axis=1)
+        valid_indices = np.where(is_new)[0]
+        
+        if len(valid_indices) < n_suggestions:
+            print(f"Warning: Only {len(valid_indices)} unobserved candidates remaining")
+            n_suggestions = len(valid_indices)
+        
+        # Compute acquisition in chunks
+        acq_values = self.acquisition_chunked(candidate_X[valid_indices])
+        
+        # Greedy batch selection with diversity
+        selected_indices = []
+        remaining_indices = list(range(len(valid_indices)))
+        
+        if(self.oversampling_method == 'bayesian'):
+            bayesian_selected = self.oversampling_amount
+
+        elif(self.oversampling_method == 'random'):
+            ## Randomly sample a larger amount of points
+            remaining_indices = random.sample(valid_indices, self.oversampling_amount)
+            bayesian_selected = n_suggestions
+
+        for i in range(bayesian_selected):
+            # if i == 0:
+            #     best_idx = np.argmax(acq_values[remaining_indices])
+            # else:
+            #     scores = acq_values[remaining_indices].copy()
+                
+            #     best_idx = np.argmax(scores)
+
+            best_idx = np.argmax(acq_values[remaining_indices])
+            
+            selected_indices.append(remaining_indices[best_idx])
+            remaining_indices.pop(best_idx)
+        
+        # Get selected molecules
+        final_indices = valid_indices[selected_indices]
+        suggestions = self.candidate_df.iloc[final_indices].copy()
+        
+        # Batch RF prediction instead of loop
+        no_positives = False
+        print("Computing RF predictions...")
+        try:
+            rf_predictions = self.rf.predict_proba(candidate_X[final_indices])[:, 1]
+        except:
+            no_positives = True
+            rf_predictions = self.rf.predict_proba(candidate_X[final_indices])[:, 0]
+
+        if(no_positives):
+            print('Random Forest has no positive training samples. ')
+        
+        # Calculate diversity for each suggestion
+
+        diversities = np.array([self.calculate_diversity(candidate_X[idx]) for idx in final_indices])
+        
+        # Add comprehensive prediction info
+        suggestions['Predicted_Activity'] = rf_predictions
+        suggestions['Utility_Score'] = means[final_indices]
+        suggestions['Uncertainty'] = stds[final_indices]
+        suggestions[self.diversity_column] = diversities
+        suggestions['Acquisition_Score'] = acq_values[selected_indices]
+        
+        # Apply scoring function
+        for idx in suggestions.index:
+            suggestions.at[idx, self.target_column] = self.scoring_function(suggestions.loc[idx])
+
+        ## Select the top N molecules by score from scoring function
+        if(len(suggestions) > n_suggestions):
+            print(f'Filtering down from {bayesian_selected} to {n_suggestions}')
+            suggestions = self.select_top_batched_mols(suggestions=suggestions, n_top=n_suggestions)
+        
+        self.pending_suggestions = suggestions.copy()
+        
+        print(f"Selected {len(suggestions)} molecules")
+        print(f"Mean predicted activity (RF): {rf_predictions.mean():.3f}")
+        print(f"Max predicted activity (RF): {rf_predictions.max():.3f}")
+        print(f"Mean utility score (GP): {means[final_indices].mean():.3f}")
+        print(f"Mean GP uncertainty: {stds[final_indices].mean():.3f}")
+        print(f"Mean diversity: {diversities.mean():.3f}")
+        
+        self.timers['Batch Suggestion Time'].append(time.time() - start_fit)
+        
+        # Force garbage collection
+        gc.collect()
+        if self.device.type == 'cuda':
+            torch.cuda.empty_cache()
+        
+        return suggestions
+    
+    def update_with_selected_subset(self, selected_molecules: pd.DataFrame) -> None:
+        '''Update BO with the subset that was actually evaluated.'''
+        if self.true_column not in selected_molecules.columns:
+            raise ValueError(f"selected_molecules must contain {self.true_column}")
+        
+        update_start_time = time.time()
+        print(f"\n=== Updating with {len(selected_molecules)} confirmed observations ===")
+        
+        for idx, row in selected_molecules.iterrows():
+            new_row = row.copy()
+            new_row[self.target_column] = row[self.true_column]
+            
+            if len(self.observed_df) == 0:
+                new_row[self.mol_index_column] = 0
+            else:
+                new_row[self.mol_index_column] = self.observed_df.index[-1] + 1
+            
+            self.observed_df = pd.concat(
+                [self.observed_df, new_row.to_frame().T], 
+                ignore_index=True
+            )
+        
+        self.training_data = pd.concat(
+            [self.training_data, selected_molecules], 
+            ignore_index=True
+        )
+        
+        self.pending_suggestions = pd.DataFrame(columns=self.candidate_df.columns)
+        
+        print(f"Total observations now: {len(self.observed_df)}")
+        self.update_rf()
+
+        if(self.filtering == 'nn' and len(self.training_data) >= 20):
+            self.train_neural_network(num_epochs=30)
+        
+        self.timers['Update Model Time'].append(time.time() - update_start_time)
+        
+        # Force garbage collection
+        gc.collect()
+
+    def prefilter_candidates(self, n_keep: int = 10000) -> np.ndarray:
+        '''
+        Pre-filter candidates using fast heuristics before GP prediction.
+        
+        Returns:
+        - Indices of candidates to keep
+        '''
+        print(f"\n=== Pre-filtering candidates ===")
+        start_time = time.time()
+        
+        candidate_X = self.candidate_df[self.feature_columns].values
+        n_total = len(candidate_X)
+        
+        # Exclude already observed
+        observed_X = self.observed_df[self.feature_columns].values
+        is_new = ~np.any(np.all(candidate_X[:, None] == observed_X, axis=-1), axis=1)
+        valid_indices = np.where(is_new)[0]
+        
+        print(f"Total candidates: {n_total}")
+        print(f"Unobserved candidates: {len(valid_indices)}")
+        
+        if len(valid_indices) <= n_keep:
+            print(f"No pre-filtering needed (all candidates will be scored)")
+            return valid_indices
+        
+        # Use RF to quickly score candidates
+        if(self.filtering == 'rf'):
+            print(f"Using RF to score {len(valid_indices)} candidates...")
+            rf_start = time.time()
+            
+            rf_scores = self.rf.predict_proba(candidate_X[valid_indices])[:, 1]
+            
+            rf_time = time.time() - rf_start
+            print(f"RF scoring completed in {rf_time:.1f}s ({rf_time/len(valid_indices)*1000:.2f}ms per candidate)")
+            
+            # Keep top N by RF score + some random exploration
+            n_top = int(n_keep * 0.9)  # 90% best by RF
+            n_random = n_keep - n_top   # 10% random exploration
+            
+            top_indices = np.argsort(rf_scores)[-n_top:]
+
+        elif(self.filtering == 'nn'):
+            print(f"Computing NN predictions for {len(valid_indices)} candidates...")
+            nn_scores = self.predict_with_nn(valid_indices)
+            
+            # Conservative filtering: top 90% by NN + 10% random
+            n_top = int(n_keep * 0.9)
+            n_random = n_keep - n_top
+            
+            top_indices = np.argsort(nn_scores)[-n_top:]
+        
+        # Random exploration from remaining
+        remaining = np.setdiff1d(np.arange(len(valid_indices)), top_indices)
+        if len(remaining) > n_random:
+            random_indices = np.random.choice(remaining, n_random, replace=False)
+        else:
+            random_indices = remaining
+        
+        selected_local = np.concatenate([top_indices, random_indices])
+        selected_global = valid_indices[selected_local]
+        
+        total_time = time.time() - start_time
+        print(f"Pre-filtering completed in {total_time:.1f}s")
+        print(f"Kept {len(selected_global)}/{len(valid_indices)} candidates ({len(selected_global)/len(valid_indices)*100:.1f}%)")
+        print(f"  - Top scores: {n_top}")
+        print(f"  - Random exploration: {len(random_indices)}")
+        
+        #return self.candidate_df.iloc[selected_global]
+        return selected_global
+    
+    ## ============================ Fix all the methods about NN below ================================
+    def intitalize_nn(self, nn_hidden_dims : List[int] = [512,256,128], learning_rate: float = 0.001):
+
+        self.nn = StandardNN(input_dim=len(self.feature_columns), hidden_dims=nn_hidden_dims).to(self.device)
+        self.optimizer_nn = torch.optim.Adam(self.nn.parameters(), lr=learning_rate)
+        self.criterion = nn.BCELoss()
+
+        self.nn_trained = False
+
+    def train_neural_network(self, num_epochs: int = 50, batch_size: int = 32):
+        '''
+        Train the neural network on observed data.
+        '''
+        if len(self.training_data) < 10:
+            print("Not enough training data to train neural network (need >10)")
+            return
+        
+        print(f"\n=== Training Neural Network ===")
+        print(f"Training samples: {len(self.training_data)}")
+        print(f"Epochs: {num_epochs}")
+        
+        self.nn.train()
+
+        # Convert data to torch tensors
+        X = torch.from_numpy(self.training_data[self.feature_columns].to_numpy(dtype=np.float32)).to(self.device)
+
+        y = torch.from_numpy(self.training_data[self.true_column].to_numpy(dtype=np.float32)).to(self.device).unsqueeze(-1) 
+
+        if(len(X) < batch_size):
+            batch_size = max(2, len(X) // 2)
+        
+        # Standard NN with fingerprints
+        # X = torch.tensor(
+        #     self.training_data[self.feature_columns].values,
+        #     dtype=torch.float32,
+        #     device=self.device
+        # )
+        # y = torch.tensor(
+        #     pd.to_numeric(self.training_data[self.true_column], errors='coerce').values,
+        #     dtype=torch.float32,
+        #     device=self.device
+        # ).unsqueeze(1)
+        
+        # Training loop
+        for epoch in range(num_epochs):
+            epoch_loss = 0.0
+            num_batches = 0
+
+            indices = torch.randperm(len(X))
+            X_shuffled = X[indices]
+            y_shuffled = y[indices]
+            
+            # Mini-batch training
+            for i in range(0, len(X), batch_size):
+                batch_X = X_shuffled[i:i+batch_size]
+                batch_y = y_shuffled[i:i+batch_size]
+
+                if(len(batch_X) < 2):
+                    continue
+                
+                # Forward pass
+                self.optimizer_nn.zero_grad()
+                predictions = self.nn(batch_X)
+                loss = self.criterion(predictions, batch_y)
+                
+                # Backward pass
+                loss.backward()
+                self.optimizer_nn.step()
+                
+                epoch_loss += loss.item()
+                num_batches += 1
+            
+            if num_batches > 0 and (epoch + 1) % 10 == 0:
+                avg_loss = epoch_loss / num_batches
+                print(f"Epoch {epoch+1}/{num_epochs}, Loss: {avg_loss:.4f}")
+        
+        self.nn_trained = True
+        print("Neural network training complete!\n")
+    
+    def predict_with_nn(self, indices: np.ndarray, batch_size: int = 1000) -> np.ndarray:
+        '''
+        Get predictions from neural network for given candidate indices.
+        
+        Returns:
+        - predictions: numpy array of predicted probabilities
+        '''
+        if not self.nn_trained:
+            print("WARNING: Neural network not trained yet. Training now...")
+            self.train_neural_network()
+        
+        self.nn.eval()
+        predictions = []
+        
+        with torch.no_grad():
+            # Standard NN: process fingerprints
+            for i in range(0, len(indices), batch_size):
+                batch_indices = indices[i:i+batch_size]
+                batch_X = torch.tensor(
+                    self.candidate_df.iloc[batch_indices][self.feature_columns].values,
+                    dtype=torch.float32,
+                    device=self.device
+                )
+                batch_preds = self.nn(batch_X).cpu().numpy().flatten()
+                predictions.extend(batch_preds)
+        
+        return np.array(predictions)
+    
+    def get_timer(self):
+        '''Returns the timers calculated from the model.'''
+        return self.timers
+    
+    def save_model(self, filepath, compress: int = 3) -> None:
+        '''Save the optimizer state.'''
+        state = {
+            'candidate_df': self.candidate_df,
+            'feature_columns': self.feature_columns,
+            'target_column': self.target_column,
+            'initialization_data': self.initialization_data,
+            'smiles_column': self.smiles_column,
+            'true_column': self.true_column,
+            'training_data': self.training_data,
+            'diversity_column': self.diversity_column,
+            'fingerprint_length': self.fingerprint_length,
+            'acquisition_func': self.acquisition_func,
+            'xi': self.xi,
+            'beta': self.beta,
+            'random_state': self.random_state,
+            'rf': self.rf,
+            'timers': self.timers,
+            'observed_df': self.observed_df,
+            'uncertainties': self.uncertainties,
+            'model_state': self.model.state_dict() if self.model is not None else None,
+            'chunk_size': self.chunk_size,
+        }
+        dump(state, filepath, compress=compress)
+    
+    @classmethod
+    def load_model(cls, filepath) -> 'BatchedBayesianOptimizer':
+        '''Load an optimizer from a saved file.'''
+        state = load(filepath)
+        
+        optimizer = cls(
+            candidate_df=state['candidate_df'],
+            feature_columns=state['feature_columns'],
+            target_column=state['target_column'],
+            smiles_column=state['smiles_column'],
+            true_column=state['true_column'],
+            training_data=state['training_data'],
+            initialization_data=state['initialization_data'],
+            diversity_column=state['diversity_column'],
+            fingerprint_length=state['fingerprint_length'],
+            acquisition_func=state['acquisition_func'],
+            xi=state['xi'],
+            beta=state.get('beta', 2.0),
+            random_state=state['random_state'],
+            chunk_size=state.get('chunk_size', 1000)
+        )
+        
+        optimizer.observed_df = state['observed_df']
+        optimizer.uncertainties = state['uncertainties']
+        optimizer.fpgen = AllChem.GetRDKitFPGenerator(fpSize=state['fingerprint_length'])
+        optimizer.rf = state['rf']
+        optimizer.timers = state['timers']
+        
+        # Restore model state if it exists
+        if state['model_state'] is not None and len(optimizer.observed_df) > 0:
+            optimizer.fit_gp()
+            optimizer.model.load_state_dict(state['model_state'])
+        
+        optimizer.rng = np.random.RandomState(state['random_state'])
+        
+        return optimizer
+
+
+def log_memory_usage(label=""):
+    '''Log current memory usage.'''
+    try:
+        import psutil
+        import os
+        process = psutil.Process(os.getpid())
+        mem_gb = process.memory_info().rss / 1024**3
+        print(f"[MEMORY] {label}: {mem_gb:.2f} GB")
+        return mem_gb
+    except ImportError:
+        print("[MEMORY] psutil not installed. Run: pip install psutil")
+        return None
+    
+
+class StandardNN(nn.Module):
+    '''
+    Standard feedforward neural network for fingerprint-based prediction.
+    '''
+    def __init__(self, 
+                 input_dim: int = 1024,
+                 hidden_dims: List[int] = [512, 256, 128],
+                 dropout: float = 0.2,
+                 use_batch_norm: bool = True):  # ← ADD THIS PARAMETER
+        super().__init__()
+        
+        self.use_batch_norm = use_batch_norm 
+        layers = []
+        prev_dim = input_dim
+        
+        for hidden_dim in hidden_dims:
+            layers.append(nn.Linear(prev_dim, hidden_dim))
+            
+            if use_batch_norm: 
+                layers.append(nn.BatchNorm1d(hidden_dim))
+            
+            layers.append(nn.ReLU())
+            layers.append(nn.Dropout(dropout))
+            prev_dim = hidden_dim
+        
+        # Output layer (unchanged)
+        layers.extend([
+            nn.Linear(prev_dim, 1),
+            nn.Sigmoid()
+        ])
+        
+        self.network = nn.Sequential(*layers)
+    
+    def forward(self, x):
+        return self.network(x)

@@ -1,0 +1,33 @@
+container_image = docker://rykassab/discrete_bo:conda
+universe = container
+
+executable = submit_greedy_activity_baseline.sh
+arguments = $(Cluster) $(Process) $(Seed) $(AID) $(Full_Path)
+
+checkpoint_exit_code = 85
+transfer_checkpoint_files = checkpoints_$(AID)_$(Seed)_$(Process)_greedy_activity.tar.gz
++is_resumable = true
+
+priority = 5
+
+output = logs/$(AID)_$(Seed)/greedy_activity_$(Seed)_$(Cluster)_$(Process)_out.out
+error = logs/$(AID)_$(Seed)/greedy_activity_$(Seed)_$(Cluster)_$(Process)_error.err
+log = logs/$(AID)_$(Seed)/greedy_activity_$(Seed)_$(Cluster)_$(Process)_log.log
+
+requirements = (OpSysMajorVer == 8 || OpSysMajorVer == 9) 
+
+should_transfer_files = YES
+when_to_transfer_output = ON_EXIT_OR_EVICT
+transfer_input_files =  data/$(Full_Path), data/FDA_$(Full_Path), code/start_node.py, code/plot_main.py, code/FastBO.py, code/BatchedBO.py, code/BayesianOptimizer.py,  code/knapsack_utils.py, code/main.py, code/pipeline_utils.py, code/MultiArmedBandit.py
+
+#transfer_output_files = $(AID)_$(Seed)_$(Process)_greedy_activity.tar.gz, checkpoints_$(AID)_$(Seed)_$(Process)_greedy_activity.tar.gz
+transfer_output_remaps = "$(AID)_$(Seed)_$(Process)_greedy_activity.tar.gz = /home/rkassab/uniform_iteration_costs/outputs/raw/$(AID)_$(Seed)_$(Process)_greedy_activity.tar.gz"
+
+request_cpus = 1
+request_memory = 50 GB
+request_disk = 25 GB
+
+retry_request_memory = 300GB
+
+queue
+# queue Seed, AID, Full_Path from ????.txta

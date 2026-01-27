@@ -1,0 +1,32 @@
+{
+  "filename": "path/to/your/input_file.csv",
+  "output_directory": "path/to/output/",
+  "checkpoint_dir": "path/to/checkpoints/",
+  "target_column": "PUBCHEM_ACTIVITY_OUTCOME",
+  "budget": 200000,
+  "stage2": "bandit",
+  
+  "num_samples": 1.0,
+  "num_pos_samples": 1.0,
+  "num_training_samples": 0.05,
+  "num_training_pos": 0.05,
+  
+  "seed": null,
+  "fp_length": 1024,
+  "encoding" : "fingerprint",
+  "smiles_column": "PUBCHEM_EXT_DATASOURCE_SMILES",
+  
+  "num_clusters": 100,
+  "bo_points": 500,
+  "iterations": 25,
+  "end_iteration": 50,
+  
+  "job_id": 0,
+  "process_id": 0,
+  
+  "training_data": "None",
+  "diversity_data": false,
+  "simulation_percent" : 0.2,
+  "simulation_cost" : 1,
+  "budget_aware": "True"
+}
