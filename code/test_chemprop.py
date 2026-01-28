@@ -9,6 +9,7 @@ from sklearn.ensemble import RandomForestClassifier
 from chemprop_wrapper import ChempropObject
 from pipeline_utils import *
 from sklearn.metrics import roc_auc_score, roc_curve, average_precision_score
+from sklearn.model_selection import train_test_split
 import matplotlib.pyplot as plt
 import torch
 import argparse
@@ -246,7 +247,7 @@ def run_random_forest(rf, dataset, training_data, smiles_column, target_name, fp
 def run_methods(filename, training_file, smiles_col, target_col, output_file='ROC_curve.png', show_image=False):
     ''' Run ChemProp and Random Forest against a given AID/Training AID '''
     training_dataset = pd.read_csv(training_file, header=0)
-    full_dataset = pd.read_csv(filename, header=0)[:500]
+    full_dataset = pd.read_csv(filename, header=0)
 
     ## Convert to FPS
     fp_dataset = convert_to_fps(full_dataset, smiles_col, target_col)
@@ -304,8 +305,15 @@ def run_batched_methods(filename, training_file, output_directory, AID, smiles_c
     fp_dataset = convert_to_fps(full_dataset, smiles_col, target_col)
     fp_training_dataset = convert_to_fps(training_dataset, smiles_col, target_col)
 
-    test_dataset = fp_dataset.sample(n=test_amount, random_state=random_seed)
-    fp_dataset = fp_dataset.drop(test_dataset.index) 
+    ## Stratify the split so that the test set is guranteed to have at least one active
+    fp_dataset, test_dataset = train_test_split(
+        fp_dataset, 
+        test_size=test_amount, 
+        random_state=random_seed, 
+        stratify=fp_dataset[target_col]
+    )
+    fp_dataset = fp_dataset.reset_index(drop=True)
+    test_dataset = test_dataset.reset_index(drop=True)
 
     for iteration in range(iteration_count):
         print(f'------------------ Iteration : {iteration} -------------------- \n')
@@ -370,7 +378,7 @@ def run_batched_methods(filename, training_file, output_directory, AID, smiles_c
 ### Testing
 ### python test_chemprop.py --filename ../data/assays_wo_fda/AID_1454.csv --training_file ../data/fda/FDA_AID_1454.csv --AID AID_1454
 ###### Batched
-### python test_chemprop.py --directory ../data/assays_wo_fda/ --training_directory ../data/fda/ --output_directory ../rf_chemprop_tests/ --iteration_count 5
+### python test_chemprop.py --directory ../data/assays_wo_fda/ --training_directory ../data/fda/ --output_directory ../rf_chemprop_tests/
 ###### Not Batched
 ### python test_chemprop.py --directory ../data/assays_wo_fda/ --training_directory ../data/fda/ --output_directory ../rf_chemprop_tests/ --use_batches False
 

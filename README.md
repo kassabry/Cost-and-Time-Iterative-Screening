@@ -126,7 +126,6 @@ docker build -t discrete_bo .
 | `checkpoints/` | Chemprops checkpoint files used when running the activity predictor experiment |
 | `claude_cleaned_code/` | Claude's attempt to clean up main.py into distinct runnable sections - Works I think, I just need to understand it|
 | `chtc_files/` | Contains the HTCondor files that are necessary for each experiment, separated by experiment |
-| `knapsack_limit_tests/` | Results from the knapsack limit testing experiment |
 | `lightning_logs/` | Logging outputs from the activity predictor experiment |
 | `old_code/` | All the code files that have become outdated or otherwise not needed |
 
