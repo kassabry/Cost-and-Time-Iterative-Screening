@@ -1,0 +1,14 @@
+digraph {
+	rankdir=TB size="8,8"
+	A [label="Run Optuna:
+300 trials per main AID" fillcolor=lightblue shape=box style=filled]
+	B [label="Identify best configuration" shape=box]
+	C [label="Select 4 extra assays" shape=box]
+	D [label="Run best configuration
+on extra assays" shape=box]
+	E [label="Evaluate performance" fillcolor=lightgreen shape=box style=filled]
+	A -> B
+	B -> C
+	C -> D
+	D -> E
+}

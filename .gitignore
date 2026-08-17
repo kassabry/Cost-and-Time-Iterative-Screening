@@ -1,0 +1,31 @@
+# Assay data and derived artifacts
+data/
+cluster_analysis/
+temp_clusters/
+pareto_analysis/
+significance_testing/
+
+# Model artifacts — regenerable from configs + seeds
+*.ckpt
+*.pt
+*.pth
+*.joblib
+code/checkpoints/
+lightning_logs/
+
+# Run outputs and scratch
+code/temp_bt_clusters/
+code/temp_outputs/
+protein_analysis/tmp/
+protein_analysis/dbs/
+protein_analysis/main_structs/
+protein_analysis/extra_structs/
+*.err
+*.out
+*.log
+
+# Python / Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.ipynb_checkpoints/

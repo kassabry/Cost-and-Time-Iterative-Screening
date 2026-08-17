@@ -412,6 +412,9 @@ def process_and_plot_data(dict_list, all_baselines, method_list, all_iteration_m
     return cum_sum_means
 
 
+## python aggregate_oversample.py --directory D:/Gitter_Lab/discrete_bo/pruning_benchmarks/output/ --pruning True
+## python aggregate_oversample.py --directory D:/Gitter_Lab/discrete_bo/oversample_amount/old_run/output/
+
 if __name__ == '__main__':
 
     parser = argparse.ArgumentParser()
@@ -419,12 +422,15 @@ if __name__ == '__main__':
     parser.add_argument('--directory', action='store', dest='directory', required=True)
     parser.add_argument('--cluster_column', action='store', dest='cluster_column', required=False, default='Cluster')
     parser.add_argument('--target', action='store', dest='target', required=False, default='PUBCHEM_ACTIVITY_OUTCOME')
+    parser.add_argument('--pruning', action='store', dest='pruning', required=False, default='False')
 
     given_args = parser.parse_args()
     
     directory_path = given_args.directory
     target_name = given_args.target
     cluster_column = given_args.cluster_column
+
+    pruning = str_to_bool(given_args.pruning)
 
     oversample = False
     move = False
@@ -737,14 +743,18 @@ if __name__ == '__main__':
         if cum_sum_means and len(cum_sum_means) > 0 and cum_sum_means[0]:
             best_method_means[AID] = {key: (value if len(value) == 0 else max(value)) for key, value in cum_sum_means[0].items()}
 
-        # Process and plot data for each oversample amount
-        os.makedirs(output_directory + 'charts/by_oversample/', exist_ok=True)
+        # Determine subfolder name based on pruning flag
+        amount_subfolder = 'by_pruning' if pruning else 'by_oversample'
+        amount_label = 'Pruning' if pruning else 'Oversample'
+        
+        # Process and plot data for each oversample/pruning amount
+        os.makedirs(output_directory + f'charts/{amount_subfolder}/', exist_ok=True)
         
         for oversample_amt in sorted(encountered_oversamples):
             if oversample_amt == 'none':
                 continue  # Skip files without oversample - they're included in aggregate
             
-            print(f"  Processing oversample amount: {oversample_amt}")
+            print(f"  Processing {amount_label.lower()} amount: {oversample_amt}")
             
             # Build dict_list for this oversample amount
             os_dicts = oversample_dicts[oversample_amt]
@@ -761,15 +771,15 @@ if __name__ == '__main__':
             if not has_data:
                 continue
             
-            os_output_dir = output_directory + f'charts/by_oversample/oversample_{oversample_amt}'
+            os_output_dir = output_directory + f'charts/{amount_subfolder}/{amount_label.lower()}_{oversample_amt}'
             os.makedirs(os_output_dir, exist_ok=True)
             
             os_cum_sum_means = process_and_plot_data(
                 os_dict_list, all_baselines, method_list, 
                 oversample_iteration_milestones[oversample_amt],
                 cost_milestones, os_output_dir,
-                suffix=f' (Oversample: {oversample_amt})',
-                file_suffix=f'_oversample_{oversample_amt}'
+                suffix=f' ({amount_label}: {oversample_amt})',
+                file_suffix=f'_{amount_label.lower()}_{oversample_amt}'
             )
             
             # Track best methods by oversample
@@ -795,10 +805,12 @@ if __name__ == '__main__':
     get_summary_dataframe(best_methods_df, threshold_pct=10).to_csv(directory_path + 'summary/most_actives_methods_summary.csv', index=False)
     get_summary_dataframe(best_methods_means_df, threshold_pct=10).to_csv(directory_path + 'summary/mean_actives_methods_summary.csv', index=False)
 
-    # Summaries by oversample amount
-    os.makedirs(directory_path + 'summary/by_oversample/', exist_ok=True)
+    # Summaries by oversample/pruning amount
+    summary_subfolder = 'by_pruning' if pruning else 'by_oversample'
+    summary_prefix = 'pruning' if pruning else 'oversample'
+    os.makedirs(directory_path + f'summary/{summary_subfolder}/', exist_ok=True)
     for oversample_amt in best_methods_by_oversample.keys():
-        os_dir = directory_path + f'summary/by_oversample/oversample_{oversample_amt}/'
+        os_dir = directory_path + f'summary/{summary_subfolder}/{summary_prefix}_{oversample_amt}/'
         os.makedirs(os_dir, exist_ok=True)
         
         os_best_methods_df = pd.DataFrame.from_dict(best_methods_by_oversample[oversample_amt], orient='index')
@@ -811,12 +823,20 @@ if __name__ == '__main__':
         
         get_summary_dataframe(os_best_methods_df, threshold_pct=10).to_csv(os_dir + 'most_actives_methods_summary.csv', index=False)
 
-    # Create comparison plot across oversample amounts
+    # Create comparison plot across oversample/pruning amounts
     if len(best_method_means_by_oversample) > 1:
-        print("\nCreating oversample comparison plots...")
-        os.makedirs(directory_path + 'summary/oversample_comparison/', exist_ok=True)
+        # Determine folder name and labels based on pruning flag
+        if pruning:
+            comparison_folder = 'pruning_comparison'
+            comparison_label = 'Pruning'
+        else:
+            comparison_folder = 'oversample_comparison'
+            comparison_label = 'Oversample'
         
-        # For each AID, create comparison across oversample amounts
+        print(f"\nCreating {comparison_label.lower()} comparison plots...")
+        os.makedirs(directory_path + f'summary/{comparison_folder}/', exist_ok=True)
+        
+        # For each AID, create comparison across oversample/pruning amounts
         all_aids_in_oversample = set()
         for os_data in best_method_means_by_oversample.values():
             all_aids_in_oversample.update(os_data.keys())
@@ -825,21 +845,30 @@ if __name__ == '__main__':
             comparison_data = {}
             for oversample_amt, os_data in best_method_means_by_oversample.items():
                 if aid in os_data:
-                    comparison_data[f'{oversample_amt}'] = os_data[aid]
+                    # Use numeric key for proper sorting (convert to int if possible)
+                    try:
+                        key = int(oversample_amt)
+                    except (ValueError, TypeError):
+                        key = oversample_amt
+                    comparison_data[key] = os_data[aid]
             
             if len(comparison_data) > 1:
-                comparison_df = pd.DataFrame.from_dict(comparison_data, orient='index')
+                # Sort by numeric key for proper legend ordering
+                sorted_keys = sorted(comparison_data.keys(), key=lambda x: (isinstance(x, str), x))
+                sorted_data = {k: comparison_data[k] for k in sorted_keys}
                 
-                # Create bar plot comparing oversample amounts
+                comparison_df = pd.DataFrame.from_dict(sorted_data, orient='index')
+                
+                # Create bar plot comparing amounts
                 fig, ax = plt.subplots(figsize=(14, 8))
                 comparison_df.T.plot(kind='bar', ax=ax)
                 ax.set_xlabel('Baseline Method')
                 ax.set_ylabel('Mean Actives Retrieved')
-                ax.set_title(f'{aid}: Comparison Across Oversample Amounts')
-                ax.legend(title='Oversample Amount')
+                ax.set_title(f'{aid}: Comparison Across {comparison_label} Amounts')
+                ax.legend(title=f'{comparison_label} Amount')
                 plt.xticks(rotation=45, ha='right')
                 plt.tight_layout()
-                plt.savefig(directory_path + f'summary/oversample_comparison/{aid}_comparison.png')
+                plt.savefig(directory_path + f'summary/{comparison_folder}/{aid}_comparison.png')
                 plt.close()
 
     ## Clusters
@@ -849,32 +878,42 @@ if __name__ == '__main__':
     active_clusters_percent_df.to_csv(directory_path + 'summary/all_active_clusters_percent.csv', index=True)
 
     os.makedirs(directory_path + 'summary/clusters/', exist_ok=True)
-    for N in [10, 15, 25, 50]:
-        top_percent_clusters_df = active_clusters_percent_df.apply(lambda row: row.nlargest(N), axis=1)
-        df_melted = top_percent_clusters_df.reset_index().melt(id_vars='index', var_name='Column', value_name='Value')
+    
+    # Only create cluster plots if we have data
+    if not active_clusters_percent_df.empty and active_clusters_percent_df.shape[0] > 0:
+        for N in [10, 15, 25, 50]:
+            top_percent_clusters_df = active_clusters_percent_df.apply(lambda row: row.nlargest(N), axis=1)
+            df_melted = top_percent_clusters_df.reset_index().melt(id_vars='index', var_name='Column', value_name='Value')
 
-        plt.figure(figsize=(14, 6))
-        sns.barplot(data=df_melted, x='Column', y='Value', hue='index')
-        plt.xlabel('Clusters')
-        plt.ylabel('Percentage of Actives')
-        plt.title('Top %s clusters selected by percent present' % N)
-        plt.legend(title='AID')
-        plt.xticks(rotation=90)
-        plt.tight_layout()
-        plt.savefig(directory_path + 'summary/clusters/top_%s_clusters.png' % N)
-        plt.close()
+            # Only plot if we have non-empty melted data
+            if not df_melted.empty and df_melted['Value'].notna().any():
+                plt.figure(figsize=(14, 6))
+                sns.barplot(data=df_melted, x='Column', y='Value', hue='index')
+                plt.xlabel('Clusters')
+                plt.ylabel('Percentage of Actives')
+                plt.title('Top %s clusters selected by percent present' % N)
+                if len(df_melted['index'].unique()) > 0:
+                    plt.legend(title='AID')
+                plt.xticks(rotation=90)
+                plt.tight_layout()
+                plt.savefig(directory_path + 'summary/clusters/top_%s_clusters.png' % N)
+                plt.close()
 
-    ## Plotting all the clusters
-    plt.figure(figsize=(14, 6))
-    sns.barplot(data=active_clusters_percent_df.reindex(columns=list(range(102))).reset_index().melt(id_vars='index', var_name='Column', value_name='Value'),
-                x='Column', y='Value', hue='index')
-    plt.xlabel('Clusters')
-    plt.ylabel('Percentage of Actives')
-    plt.title('Percentage of Actives in all clusters')
-    plt.legend(title='AID')
-    plt.xticks(rotation=90)
-    plt.tight_layout()
-    plt.savefig(directory_path + 'summary/clusters/all_clusters.png')
-    plt.close()
+        ## Plotting all the clusters
+        all_clusters_df = active_clusters_percent_df.reindex(columns=list(range(102))).reset_index().melt(id_vars='index', var_name='Column', value_name='Value')
+        if not all_clusters_df.empty and all_clusters_df['Value'].notna().any():
+            plt.figure(figsize=(14, 6))
+            sns.barplot(data=all_clusters_df, x='Column', y='Value', hue='index')
+            plt.xlabel('Clusters')
+            plt.ylabel('Percentage of Actives')
+            plt.title('Percentage of Actives in all clusters')
+            if len(all_clusters_df['index'].unique()) > 0:
+                plt.legend(title='AID')
+            plt.xticks(rotation=90)
+            plt.tight_layout()
+            plt.savefig(directory_path + 'summary/clusters/all_clusters.png')
+            plt.close()
+    else:
+        print("\nNo cluster data available for plotting.")
 
     print("\nDone! Summary files and plots created.")

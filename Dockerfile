@@ -18,11 +18,19 @@
 
 # CMD ["/bin/bash"]
 
+# FROM continuumio/miniconda3:latest
+
+# COPY environment.yml .
+
+# RUN conda env update --name base --file environment.yml --prune
+
 FROM continuumio/miniconda3:latest
-
 COPY environment.yml .
+RUN conda env update --name base --file environment.yml && \
+    conda clean -afy && \
+    rm -rf /opt/conda/pkgs/* ~/.cache/pip
 
-RUN conda env update --name base --file environment.yml --prune
+RUN echo "condor_user:x:24947:24947::/home/condor_user:/bin/bash" >> /etc/passwd
 
 # FROM python:3.11-slim
 

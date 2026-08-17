@@ -161,6 +161,33 @@ def plot_roc_curves_summary(
     plt.close()
 
 
+def plot_auroc_all_aids(aid_dict, output_path, title):
+    ''' Plot AUROC over all aids'''
+
+    fig, axes = plt.subplots(4, 2, figsize=(24,16))
+    method_colors = ['tab:blue', 'tab:red', 'tab:green', 'tab:purple', 'tab:orange']
+    markers = ['o', 's', '^', 'D', 'v']
+
+    n_row = 0
+    n_col = 0
+
+    for aid, value_dict in aid_dict.items():
+
+        for method_idx, (method_name, results_list) in enumerate(value_dict.items()):
+            iterations = [r['iteration'] for r in results_list]
+            aurocs = [roc_auc_score(r['y_true'], r['probs']) for r in results_list]
+            
+            color = method_colors[method_idx % len(method_colors)]
+            marker = markers[method_idx % len(markers)]
+
+            axes[n_row][n_col].plot(iterations, aurocs, color=color, marker=marker, linewidth=2,markersize=8,label=f'{method_name}')
+            
+        n_col += 1
+        if(n_col + 1 % 2):
+            n_row += 1
+            n_col = 0
+
+
 def plot_auroc_over_iterations(
     results_dict: dict,
     save_path: str = 'auroc_over_time.png',
@@ -373,6 +400,8 @@ def run_batched_methods(filename, training_file, output_directory, AID, smiles_c
     # Plot AUROC progression
     plot_auroc_over_iterations(results_dict, save_path=f'{output_directory}/auroc_comparison.png')
 
+    return results_dict
+
 
 
 ### Testing
@@ -417,6 +446,8 @@ if __name__ == '__main__':
     use_batches = str_to_bool(given_args.use_batches)
     iteration_count = int(given_args.iterations)
 
+    aid_results = {}
+
     if((filename != None) and (training_file != None)):
 
         run_methods(filename=filename, training_file=training_file,
@@ -424,8 +455,6 @@ if __name__ == '__main__':
                     output_file=f'{aid}.png')
 
     elif((directory != None) and (output_dir != None) and (training_dir != None)):
-        
-        os.makedirs(output_dir, exist_ok=True)
 
         for file in os.listdir(directory):
 
@@ -442,15 +471,19 @@ if __name__ == '__main__':
             os.makedirs(aid_output, exist_ok=True)
 
             if(use_batches == True):
-                run_batched_methods(filename=filename, training_file=training_file, 
+                results_dict = run_batched_methods(filename=filename, training_file=training_file, 
                                     output_directory=aid_output, AID=AID_no,
                                     batch_size=batch_size, smiles_col=smiles_col,
                                     target_col=target_col, random_seed=79266545,
                                     iteration_count=iteration_count)
+                aid_results[AID_no] = results_dict
             else:
                 run_methods(filename=filename, training_file=training_file,
                         smiles_col=smiles_col, target_col=target_col, 
                         output_file=os.path.join(aid_output, f'{AID_no}.png'))
+                
+        
+        ### Plot all the AIDs
         
 
     else:

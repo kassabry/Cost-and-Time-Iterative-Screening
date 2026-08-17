@@ -4,7 +4,7 @@ import random
 from joblib import dump, load
 import math
 from numpy.random import choice
-from collections import Counter
+from collections import Counter, defaultdict
 
 class MultiArmedBandit:
     def __init__(self,
@@ -31,9 +31,10 @@ class MultiArmedBandit:
         self.candidate_df = candidate_df
         self.cluster_column = cluster_column
         self.activity_column = activity_column
-        self.total_clusters = clusters
+        #self.total_clusters = clusters
         self.num_chosen_clusters = len(np.unique(self.candidate_df[self.cluster_column]))
         self.clusters_present = list(np.unique(self.candidate_df[self.cluster_column]))
+        self.total_clusters = max(self.clusters_present)
         self.budget = budget
         self.seed = seed
         ## Encode this in the init
@@ -56,16 +57,24 @@ class MultiArmedBandit:
 
         self.gamma = gamma
         self.nu = (1 - 1e-9) ### Not within initial formulation but allows for some leneincy with updating v
-        self.weights = [0 for i in range(self.total_clusters)] ## Updated to 1 in run_bandit for clusters present
-        self.cum_weights = self.weights
+        # self.weights = [0 for i in range(self.total_clusters + 1)] ## Updated to 1 in run_bandit for clusters present
+        # self.cum_weights = self.weights
+        self.weights = defaultdict(float)
+        self.cum_weights = defaultdict(float)
         self.v = 1
         self.set_S = []
         self.probabilities = {}
-        self.rewards = [0 for i in range(self.total_clusters)]
-        self.costs = [0 for i in range(self.total_clusters)]
+        # self.rewards = [0 for i in range(self.total_clusters + 1)]
+        # self.costs = [0 for i in range(self.total_clusters + 1)]
+        # self.rewards = {i:0 for i in range(self.total_clusters + 1)}
+        # self.costs = {i:0 for i in range(self.total_clusters + 1)}
+        # self.arm_costs = {i:0 for i in range(self.total_clusters + 1)}
+        self.rewards = defaultdict(float)
+        self.costs = defaultdict(float)
+        self.arm_costs = defaultdict(float)
 
         self.arms_drawn = []
-        self.arm_costs = [0]*self.total_clusters
+        # self.arm_costs = [0]*self.total_clusters
         self.iteration_actions = pd.DataFrame(columns=self.candidate_df.columns)
         self.total_actions = []
 
@@ -182,16 +191,21 @@ class MultiArmedBandit:
 
     def check_if(self):
         ''' Check the if statement in the pseudo code in the Bandit to determine if v_t should be calculated '''
-        sum_w = sum(self.weights) / (1 - self.gamma)
+        #sum_w = sum(self.weights) / (1 - self.gamma)
+        sum_w = sum(self.weights.values()) / (1 - self.gamma)
 
-        maxes = np.argwhere(self.weights == np.amax(self.weights)).flatten().tolist()
+        #maxes = np.argwhere(self.weights == np.amax(self.weights)).flatten().tolist()
+        weight_values = np.array(list(self.weights.values()))
+        weight_keys = np.array(list(self.weights.keys()))
+        maxes = weight_keys[weight_values == np.amax(weight_values)].tolist()
         #print('ArgMax: %s'%(max(maxes)))
     
         return max(maxes) >= (((1/self.num_chosen_clusters) - (self.gamma/self.total_clusters)) * sum_w)
 
     def get_set(self):
         ''' Get the set S(t) where w(t) > v(t)'''
-        for i in range(len(self.weights)):
+        # for i in range(len(self.weights)):
+        for i in self.weights:
             if(self.weights[i] >= (self.nu * self.v)):
                 self.set_S.append(i)
         
@@ -201,9 +215,12 @@ class MultiArmedBandit:
         ''' Calculate the probabilities for arms '''
         #This will do clusters based on index, not on clusters assigned
         #for i in self.clusters_present:
-        for i in range(len(self.weights)):
+        # for i in range(len(self.weights)):
+        for i in self.weights:
             if(i in self.clusters_present):
-                self.probabilities[i] = self.num_chosen_clusters * ((1 - self.gamma) * (self.weights[i] / sum(self.weights))  
+                # self.probabilities[i] = self.num_chosen_clusters * ((1 - self.gamma) * (self.weights[i] / sum(self.weights))  
+                #                                                 + (self.gamma/self.total_clusters))
+                self.probabilities[i] = self.num_chosen_clusters * ((1 - self.gamma) * (self.weights[i] / sum(self.weights.values()))  
                                                                 + (self.gamma/self.total_clusters))
             else:
                 self.probabilities[i] = 0
@@ -271,7 +288,7 @@ class MultiArmedBandit:
                 iteration_rows.append(action_row)
             
             self.iteration_actions = pd.concat(iteration_rows, ignore_index=True)
-            self.total_losses += self.losses
+            self.total_losses.append(self.losses)
 
             # I don't think I need the return 
             #return self.iteration_actions
@@ -318,8 +335,11 @@ class MultiArmedBandit:
 
                 print('Updated Weights: %s'%(self.weights[clusters_chosen]))
                 ## Update probability for that cluster
+                # self.probabilities[clusters_chosen] = self.num_chosen_clusters \
+                #                                 * ((1 - self.gamma) * (self.weights[clusters_chosen] / sum(self.weights)) \
+                #                                 + (self.gamma/self.total_clusters))
                 self.probabilities[clusters_chosen] = self.num_chosen_clusters \
-                                                * ((1 - self.gamma) * (self.weights[clusters_chosen] / sum(self.weights)) \
+                                                * ((1 - self.gamma) * (self.weights[clusters_chosen] / sum(self.weights.values())) \
                                                 + (self.gamma/self.total_clusters))
 
                 ## Update the iteration_rows
@@ -341,8 +361,8 @@ class MultiArmedBandit:
         ''' 
 
         clusters_chosen_dict = Counter(self.arms_drawn)
-        total_cost_per_arm = [0]*self.total_clusters
-        true_reward_per_arm = [0]*self.total_clusters
+        total_cost_per_arm = defaultdict(float)
+        true_reward_per_arm = defaultdict(float)
         # self.arm_costs[cluster] is the action cost per arm
 
         ## Aggegrating the average cost per arm and the average reward per arm 
@@ -370,8 +390,11 @@ class MultiArmedBandit:
 
             #print('Updated Weights: %s'%(self.weights[cluster]))
             ## Update probability for that cluster
+            # self.probabilities[cluster] = self.num_chosen_clusters \
+            #                                 * ((1 - self.gamma) * (self.weights[cluster] / sum(self.weights)) \
+            #                                 + (self.gamma/self.total_clusters))
             self.probabilities[cluster] = self.num_chosen_clusters \
-                                            * ((1 - self.gamma) * (self.weights[cluster] / sum(self.weights)) \
+                                            * ((1 - self.gamma) * (self.weights[cluster] / sum(self.weights.values())) \
                                             + (self.gamma/self.total_clusters))
 
         ## Add the updated weights for the cumulative weights 
@@ -504,17 +527,20 @@ class MultiArmedBandit:
     def assign_weights(self):
         '''Update the Weights after each run -- for each new dataframe ''' 
         ### Intiialize the weights
-        self.weights = [0 for i in range(self.total_clusters)]
+        #self.weights = [0 for i in range(self.total_clusters + 1)]
+        #self.weights = defaultdict(float)
+        #print(f"total_clusters: {self.total_clusters}, max cluster label: {max(self.clusters_present)}")
         ### Update the weights after assignment
         for i in self.clusters_present:
-            if(self.weights[i] == 0):
+            if self.weights[i] == 0:
                 self.weights[i] = 1
-            if(self.cum_weights[i] != 0):
+            if i in self.cum_weights and self.cum_weights[i] != 0:
                 self.weights[i] = self.cum_weights[i]
 
     def update_weights(self):
         ''' Updated the cum weights after each run '''
-        for i in range(len(self.weights)):
+        # for i in range(len(self.weights)):
+        for i in self.weights:
             if(self.weights[i] != 0):
                 self.cum_weights[i] = self.weights[i]
 
@@ -529,6 +555,8 @@ class MultiArmedBandit:
         self.candidate_df['Cost'] = self.candidate_df['priceUsd'] / max(self.candidate_df['priceUsd'])
         self.candidate_df['Cluster Diversity'] = 0.0
         self.iteration_actions = pd.DataFrame(columns=self.candidate_df.columns)
+
+        self.total_clusters = max(self.total_clusters, max(self.clusters_present))
 
         ### Update the cum_weights before updating completely
         #self.update_weights() ## Could move to at the end of run_bandit, but unsure its needed there
@@ -547,8 +575,8 @@ class MultiArmedBandit:
     #                                            * ((self.rewards[i] - self.costs[i])* self.set_identity_function(i)))) for i in range(len(current_weights))]
 
     #     ## Reset all variables that should be reset after each iteration
-    #     self.rewards = [0 for i in range(self.total_clusters)]
-    #     self.costs = [0 for i in range(self.total_clusters)]
+    #     self.rewards = [0 for i in range(self.total_clusters + 1)]
+    #     self.costs = [0 for i in range(self.total_clusters + 1)]
     #     self.iteration_actions = []
     #     self.gains = 0
     #     self.losses = 0
@@ -557,7 +585,8 @@ class MultiArmedBandit:
         ''' Function to get v --- might need it within single updates'''
         alpha = (1 / self.num_chosen_clusters) - (self.gamma / self.total_clusters)
         # Sort weights in descending order
-        w_sorted = np.sort(self.weights)[::-1]
+        #w_sorted = np.sort(self.weights)[::-1]
+        w_sorted = np.sort(list(self.weights.values()))[::-1]
         # Pad with infinity at the top and zero at the bottom
         w_ext = np.concatenate(([np.inf], w_sorted, [0.0]))
         # Precompute suffix sums C_m = sum_{i=m+1}^N w_(i)(t)
@@ -632,14 +661,16 @@ class MultiArmedBandit:
         print('---------------------- \n')
         print('Clusters Present: %s'%(self.clusters_present))
         print('---------------------- \n')
-        print('Weights: %s'%(self.weights))
-        print('---------------------- \n')
+        # print('Weights: %s'%(self.weights))
+        # print('---------------------- \n')
         print('V: %s'%(self.v))
         print('---------------------- \n')
         ## Trying to diagnose why it started to return nan for weights -> probabilities
         # for i in range(len(self.weights)):
         #     if(np.isnan(self.weights[i])):
         #         self.weights[i] = float(1)
+
+        print(f'Total Clusters: {self.total_clusters}\n')
 
         #print('Pre-Activity Add: %s'%(self.candidate_df))
         self.calculate_cluster_diversity()

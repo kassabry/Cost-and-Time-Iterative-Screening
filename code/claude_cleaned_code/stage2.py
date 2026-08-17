@@ -71,6 +71,12 @@ class Stage2Runner:
         # Accumulated results (will be loaded/saved per stage2 type)
         self.all_stage2_results = pd.DataFrame()
         self.all_secondary_results = pd.DataFrame()
+        self.all_tertiary_results = pd.DataFrame()
+        
+        # Training data for model updates
+        self.training_fp = None
+        self.train_x = None
+        self.train_y = None
         
         # Timing
         self.timers = {}
@@ -101,6 +107,11 @@ class Stage2Runner:
         # Load water mol
         self.water_mol = pd.read_csv(os.path.join(self.checkpoint_dir, 'water_mol.csv'))
         
+        # Load training data for model updates
+        self.training_fp = pd.read_csv(os.path.join(self.checkpoint_dir, 'training_data.csv'))
+        self.train_x = pd.read_csv(os.path.join(self.checkpoint_dir, 'train_x.csv'))
+        self.train_y = pd.read_csv(os.path.join(self.checkpoint_dir, 'train_y.csv'))['train_y'].values
+        
         # Load pos_retrieved if exists
         pos_path = os.path.join(self.checkpoint_dir, 'pos_retrieved.csv')
         if os.path.exists(pos_path) and os.path.getsize(pos_path) > 0:
@@ -117,31 +128,129 @@ class Stage2Runner:
         """Load accumulated results based on stage2 type."""
         stage2 = self.config.stage2
         
+        def safe_read_csv(path):
+            """Safely read CSV, returning empty DataFrame if file is empty or invalid."""
+            if os.path.exists(path):
+                try:
+                    df = pd.read_csv(path)
+                    if len(df) > 0:
+                        return df
+                except (pd.errors.EmptyDataError, pd.errors.ParserError):
+                    pass
+            return pd.DataFrame()
+        
         if stage2 == 'bandit':
-            path = os.path.join(self.checkpoint_dir, 'all_bandit.csv')
-            if os.path.exists(path) and os.path.getsize(path) > 0:
-                self.all_stage2_results = pd.read_csv(path)
+            self.all_stage2_results = safe_read_csv(
+                os.path.join(self.checkpoint_dir, 'all_bandit.csv')
+            )
                 
         elif stage2 == 'knapsack':
-            path1 = os.path.join(self.checkpoint_dir, 'all_bo_knapsack.csv')
-            path2 = os.path.join(self.checkpoint_dir, 'all_bo_knapsack_no_diversity.csv')
-            if os.path.exists(path1) and os.path.getsize(path1) > 0:
-                self.all_stage2_results = pd.read_csv(path1)
-            if os.path.exists(path2) and os.path.getsize(path2) > 0:
-                self.all_secondary_results = pd.read_csv(path2)
+            self.all_stage2_results = safe_read_csv(
+                os.path.join(self.checkpoint_dir, 'all_bo_knapsack.csv')
+            )
+            self.all_secondary_results = safe_read_csv(
+                os.path.join(self.checkpoint_dir, 'all_bo_knapsack_no_diversity.csv')
+            )
+            self.all_tertiary_results = safe_read_csv(
+                os.path.join(self.checkpoint_dir, 'all_rand_knapsack.csv')
+            )
                 
         elif stage2 == 'random':
-            path1 = os.path.join(self.checkpoint_dir, 'all_bo_random.csv')
-            path2 = os.path.join(self.checkpoint_dir, 'all_double_random.csv')
-            if os.path.exists(path1) and os.path.getsize(path1) > 0:
-                self.all_stage2_results = pd.read_csv(path1)
-            if os.path.exists(path2) and os.path.getsize(path2) > 0:
-                self.all_secondary_results = pd.read_csv(path2)
+            self.all_stage2_results = safe_read_csv(
+                os.path.join(self.checkpoint_dir, 'all_bo_random.csv')
+            )
+            self.all_secondary_results = safe_read_csv(
+                os.path.join(self.checkpoint_dir, 'all_double_random.csv')
+            )
                 
         elif stage2 in ['greedy_cost', 'greedy_activity']:
-            path = os.path.join(self.checkpoint_dir, 'all_greedy.csv')
-            if os.path.exists(path) and os.path.getsize(path) > 0:
-                self.all_stage2_results = pd.read_csv(path)
+            self.all_stage2_results = safe_read_csv(
+                os.path.join(self.checkpoint_dir, 'all_greedy.csv')
+            )
+    
+    def _update_training_data(self, selected_molecules: pd.DataFrame, update_optimizer: bool = True):
+        """
+        Update training data with newly selected molecules and retrain models.
+        
+        This is the critical feedback step in the active learning loop:
+        - Selected molecules' true labels are "revealed" (from simulation)
+        - Training set is augmented with these new labeled examples
+        - Models are retrained on the expanded training set
+        
+        Args:
+            selected_molecules: DataFrame of molecules selected this iteration
+            update_optimizer: Whether to update the optimizer's RF (default True)
+        """
+        print('Updating training data with selected molecules...')
+        
+        # Filter out water molecules (they have no real data)
+        real_molecules = selected_molecules[
+            selected_molecules[self.config.smiles_column] != 'O'
+        ].copy()
+        
+        if len(real_molecules) == 0:
+            print('No real molecules to add to training set')
+            return
+        
+        # Add selected molecules to training set
+        self.training_fp = pd.concat([self.training_fp, real_molecules], ignore_index=True)
+        
+        # Update train_x and train_y
+        feature_cols = [f'pos_{i+1}' for i in range(self.config.fp_length)]
+        self.train_x = self.training_fp[feature_cols]
+        self.train_y = self.training_fp[self.config.target_column].values
+        
+        # Retrain the optimizer's internal RF if requested
+        if update_optimizer:
+            print('Retraining optimizer RF...')
+            self.optimizer.update_rf()
+        
+        # Save updated training data to checkpoint
+        self.training_fp.to_csv(
+            os.path.join(self.checkpoint_dir, 'training_data.csv'), index=False
+        )
+        self.train_x.to_csv(
+            os.path.join(self.checkpoint_dir, 'train_x.csv'), index=False
+        )
+        pd.DataFrame({'train_y': self.train_y}).to_csv(
+            os.path.join(self.checkpoint_dir, 'train_y.csv'), index=False
+        )
+        
+        print(f'Training set size: {len(self.training_fp)} (added {len(real_molecules)} molecules)')
+    
+    def _reload_state(self):
+        """Reload state from checkpoint files for checkpoint resumption."""
+        # Reload iteration state
+        iteration_state = pd.read_csv(os.path.join(self.checkpoint_dir, 'iteration_state.csv'))
+        self.current_iteration = iteration_state['current_iteration'].values[0]
+        
+        # Reload total cost
+        cost_df = pd.read_csv(os.path.join(self.checkpoint_dir, 'total_cost.csv'))
+        self.total_cost = cost_df['cost'].values[0]
+        
+        # Reload optimizer
+        self.optimizer = BatchedBayesianOptimizer.load_model(
+            os.path.join(self.checkpoint_dir, 'optimizer.joblib')
+        )
+        
+        # Reload MAB if using bandit
+        if self.config.stage2 == 'bandit':
+            mab_path = os.path.join(self.checkpoint_dir, 'mab.joblib')
+            if os.path.exists(mab_path):
+                self.mab = MultiArmedBandit.load_model(mab_path)
+        
+        # Reload training data
+        self.training_fp = pd.read_csv(os.path.join(self.checkpoint_dir, 'training_data.csv'))
+        self.train_x = pd.read_csv(os.path.join(self.checkpoint_dir, 'train_x.csv'))
+        self.train_y = pd.read_csv(os.path.join(self.checkpoint_dir, 'train_y.csv'))['train_y'].values
+        
+        # Reload water mol
+        water_path = os.path.join(self.checkpoint_dir, 'water_mol.csv')
+        if os.path.exists(water_path):
+            self.water_mol = pd.read_csv(water_path)
+        
+        # Reload accumulated results
+        self._load_accumulated_results()
     
     def load_priced_data(self, bo_results: pd.DataFrame = None, random_results: pd.DataFrame = None):
         """
@@ -186,6 +295,9 @@ class Stage2Runner:
         Returns:
             dict: Results including selected molecules and metadata
         """
+        # Reload state from checkpoint (for checkpoint resumption scenarios)
+        self._reload_state()
+        
         print(f'\n{"="*50}')
         print(f'Stage 2 ({self.config.stage2}) - Iteration {self.current_iteration}')
         print(f'{"="*50}')
@@ -193,7 +305,7 @@ class Stage2Runner:
         iteration_start = time.time()
         
         # Get iteration budget
-        iteration_budget = get_iteration_cost(iteration=self.current_iteration)
+        iteration_budget = get_iteration_cost(iteration=self.current_iteration, cost_type = self.config.iteration_cost_type)
         
         # Route to appropriate algorithm
         if self.config.stage2 == 'bandit':
@@ -290,6 +402,9 @@ class Stage2Runner:
         self.optimizer.update_with_selected_subset(selected_molecules=bandit_results)
         self.mab.update_bandit(update_frame=bandit_results, true_column=self.config.target_column)
         
+        # Update training data with selected molecules (for checkpoint persistence)
+        self._update_training_data(bandit_results, update_optimizer=False)
+        
         # Add water mols if needed
         bandit_results = self._add_water_mols(bandit_results)
         
@@ -328,6 +443,9 @@ class Stage2Runner:
         # Update optimizer
         self.optimizer.update_with_selected_subset(selected_molecules=bandit_results)
         self.mab.update_bandit(update_frame=bandit_results, true_column=self.config.target_column)
+        
+        # Update training data with selected molecules (for checkpoint persistence)
+        self._update_training_data(bandit_results, update_optimizer=False)
         
         # Update cost
         self.total_cost += bandit_results[self.config.price_column].sum()
@@ -376,6 +494,9 @@ class Stage2Runner:
         # Update optimizer before adding water mols
         self.optimizer.update_with_selected_subset(selected_molecules=results_with_diversity)
         
+        # Update training data with selected molecules (for checkpoint persistence)
+        self._update_training_data(results_with_diversity, update_optimizer=False)
+        
         results_with_diversity = self._add_water_mols(results_with_diversity)
         
         # === Random + Knapsack baselines ===
@@ -401,6 +522,7 @@ class Stage2Runner:
         # Accumulate results
         self.all_stage2_results = pd.concat([self.all_stage2_results, results_with_diversity])
         self.all_secondary_results = pd.concat([self.all_secondary_results, results_no_diversity])
+        self.all_tertiary_results = pd.concat([self.all_tertiary_results, rand_knap_results])
         
         # Record positives
         pos_tuple = (
@@ -437,6 +559,9 @@ class Stage2Runner:
         
         # Update optimizer
         self.optimizer.update_with_selected_subset(selected_molecules=bo_random)
+        
+        # Update training data with selected molecules (for checkpoint persistence)
+        self._update_training_data(bo_random, update_optimizer=False)
         
         bo_random = self._add_water_mols(bo_random)
         
@@ -497,6 +622,9 @@ class Stage2Runner:
         # Update optimizer
         self.optimizer.update_with_selected_subset(selected_molecules=greedy_results)
         
+        # Update training data with selected molecules (for checkpoint persistence)
+        self._update_training_data(greedy_results, update_optimizer=False)
+        
         greedy_results = self._add_water_mols(greedy_results)
         
         # Update cost
@@ -545,6 +673,9 @@ class Stage2Runner:
         # Update optimizer
         self.optimizer.update_with_selected_subset(selected_molecules=greedy_results)
         
+        # Update training data with selected molecules (for checkpoint persistence)
+        self._update_training_data(greedy_results, update_optimizer=False)
+        
         greedy_results = self._add_water_mols(greedy_results)
         
         # Update cost
@@ -583,6 +714,9 @@ class Stage2Runner:
             )
             self.all_secondary_results.to_csv(
                 os.path.join(self.checkpoint_dir, 'all_bo_knapsack_no_diversity.csv'), index=False
+            )
+            self.all_tertiary_results.to_csv(
+                os.path.join(self.checkpoint_dir, 'all_rand_knapsack.csv'), index=False
             )
             
         elif stage2 == 'random':

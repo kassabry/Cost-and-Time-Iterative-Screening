@@ -24,7 +24,7 @@ from config import PipelineConfig, parse_arguments
 from initialize_experiment import ExperimentInitializer, run_initialization
 from stage1 import Stage1Runner, run_stage1
 from stage2 import Stage2Runner, run_stage2
-from pipeline_utils import move_files, validate_prefiltering_loss
+from pipeline_utils import move_files, validate_prefiltering_loss, get_iteration_cost
 
 
 class PipelineRunner:
@@ -139,9 +139,9 @@ class PipelineRunner:
         cost_df = pd.read_csv(os.path.join(self.checkpoint_dir, 'total_cost.csv'))
         self.total_cost = cost_df['cost'].values[0]
         
-        return (self.total_cost + self.config.minimum_cost) < self.config.budget
+        return (self.total_cost + self.config.minimum_cost + self.config.fixed_cost) < self.config.budget
     
-    def check_runtime(self, max_runtime: float = 244800) -> bool:
+    def check_runtime(self, max_runtime: float = 216000) -> bool:
         """Check if we have runtime remaining (for HPC environments)."""
         if self.pipeline_start_time is None:
             return True
@@ -227,6 +227,7 @@ class PipelineRunner:
             print(f"\n{'='*60}")
             print(f"ITERATION {self.current_iteration}")
             print(f"{'='*60}")
+            print(f'Iteration Budget: {get_iteration_cost(self.current_iteration, self.config.iteration_cost_type)}')
             
             # Run Stage 1
             stage1_result = self.run_stage1()
@@ -276,7 +277,7 @@ class PipelineRunner:
         print(f"Total time: {total_time:.2f}s")
         
         # Run validation
-        self._run_validation()
+        #self._run_validation()
         
         # Move files to output directory
         self._finalize_output()
@@ -307,12 +308,12 @@ class PipelineRunner:
         
         stage2 = self.config.stage2
         budget_aware = self.config.budget_aware
-        
+        output_base = self.config.output_directory.rstrip('/')
         # Create output directory
         if budget_aware:
-            output_dir = f"{self.config.output_directory}_{stage2}/"
+            output_dir = f"{output_base}_{stage2}/"
         else:
-            output_dir = f"{self.config.output_directory}_{stage2}_unaware/"
+            output_dir = f"{output_base}_{stage2}_unaware/"
         
         final_output = os.path.join(output_dir, stage2 if budget_aware else f"{stage2}_unaware")
         os.makedirs(final_output, exist_ok=True)
@@ -322,8 +323,8 @@ class PipelineRunner:
         move_files(self.checkpoint_dir, final_output)
         
         # Save final results with clear names
-        all_results = pd.read_csv(os.path.join(self.checkpoint_dir, 'all_results.csv'))
-        all_results.to_csv(os.path.join(final_output, 'bo_selected_points.csv'), index=False)
+        #all_results = pd.read_csv(os.path.join(self.checkpoint_dir, 'all_results.csv'))
+        #all_results.to_csv(os.path.join(final_output, 'bo_selected_points.csv'), index=False)
         
         # Rename stage2 results based on type
         stage2_file_map = {
@@ -342,7 +343,7 @@ class PipelineRunner:
         print(f"Output files: {os.listdir(final_output)}")
         
         # Optionally remove checkpoint directory
-        # os.rmdir(self.checkpoint_dir)  # Uncomment to clean up
+        os.rmdir(self.checkpoint_dir) 
 
 
 def run_pipeline_full(config: PipelineConfig, api_callback=None) -> dict:
@@ -359,6 +360,7 @@ def run_pipeline_full(config: PipelineConfig, api_callback=None) -> dict:
     runner = PipelineRunner(config)
     return runner.run_full_pipeline(api_callback)
 
+# python run_pipeline.py --mode full --filename ../../data/main_data/non_fda/AID_1454.csv --output_directory 1454_2818_0 --training_data ../../data/main_data/fda/FDA_AID_1454.csv --num_samples 5000 --num_pos_samples 1.0 --seed 2818 --budget 10000 --bo_points 250 --target_column PUBCHEM_ACTIVITY_OUTCOME --stage2 knapsack --checkpoint_dir checkpoints_1454_2818_0_knapsack/ --smiles_column PUBCHEM_EXT_DATASOURCE_SMILES 
 
 def run_pipeline_staged():
     """
@@ -384,6 +386,7 @@ def run_pipeline_staged():
     parser.add_argument('--budget', required=False, help='Total budget')
     parser.add_argument('--target_column', required=False, help='Target column name')
     parser.add_argument('--stage2', required=False, help='Stage 2 filtering method')
+    parser.add_argument('--config', required=False, help='Path to config.json file.')
     
     # Optional arguments
     parser.add_argument('--num_samples', default=1.0, type=float)
@@ -392,17 +395,20 @@ def run_pipeline_staged():
     parser.add_argument('--fp_length', default=1024, type=int)
     parser.add_argument('--smiles_column', default='SMILES')
     parser.add_argument('--num_clusters', default=100, type=int)
+    parser.add_argument('--clustering_method', choices=['kmeans', 'bt'] ,default='kmeans', type=str)
     parser.add_argument('--bo_points', default=500, type=int)
     parser.add_argument('--iterations', default=25, type=int)
     parser.add_argument('--budget_aware', default='True')
     parser.add_argument('--plate_size', default=80, type=int)
     parser.add_argument('--fixed_cost', default=250, type=int)
+    parser.add_argument('--iteration_cost_type', default='varied', choices=['varied', 'uniform', 'total'])
     parser.add_argument('--training_data', default='None')
     parser.add_argument('--diversity_data', default='None')
     parser.add_argument('--oversample', default=500, type=int)
     parser.add_argument('--random_oversample', default=250, type=int)
     parser.add_argument('--pruning', default='False')
-    parser.add_argument('--pruning_amount', default=10000, type=int)
+    parser.add_argument('--pruning_amount', default=15000, type=int)
+    parser.add_argument('--activity_predictor', required=False, choices=['forest', 'chemprop'], default='forest')
     
     # Stage 2 specific
     parser.add_argument('--priced_bo', required=False, help='Path to priced BO results')
@@ -432,17 +438,20 @@ def run_pipeline_staged():
             fp_length=args.fp_length,
             smiles_column=args.smiles_column,
             num_clusters=args.num_clusters,
+            clustering_method=args.clustering_method, 
             bo_points=args.bo_points,
             iterations=args.iterations,
             budget_aware=str_to_bool(args.budget_aware),
             plate_size=args.plate_size,
             fixed_cost=args.fixed_cost,
+            iteration_cost_type=args.iteration_cost_type,  
             training_data_path=args.training_data,
             diversity_data_path=args.diversity_data,
             oversample=args.oversample,
             random_oversample=args.random_oversample,
             pruning=str_to_bool(args.pruning),
             pruning_amount=args.pruning_amount,
+            activity_predictor=args.activity_predictor
         )
         
         summary = run_initialization(config)
@@ -511,17 +520,20 @@ def run_pipeline_staged():
                 fp_length=args.fp_length,
                 smiles_column=args.smiles_column,
                 num_clusters=args.num_clusters,
+                clustering_method=args.clustering_method, 
                 bo_points=args.bo_points,
                 iterations=args.iterations,
                 budget_aware=str_to_bool(args.budget_aware),
                 plate_size=args.plate_size,
                 fixed_cost=args.fixed_cost,
+                iteration_cost_type=args.iteration_cost_type,
                 training_data_path=args.training_data,
                 diversity_data_path=args.diversity_data,
                 oversample=args.oversample,
                 random_oversample=args.random_oversample,
                 pruning=str_to_bool(args.pruning),
                 pruning_amount=args.pruning_amount,
+                activity_predictor=args.activity_predictor,
             )
         else:
             config = PipelineConfig.load(os.path.join(args.checkpoint_dir, 'config.json'))

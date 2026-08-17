@@ -4,6 +4,8 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 import lightning as pl
 from lightning.pytorch.callbacks import ModelCheckpoint, EarlyStopping
+import logging
+logging.getLogger("lightning.pytorch").setLevel(logging.ERROR)
 
 from chemprop import data, featurizers, models, nn
 from chemprop.data import (
@@ -30,7 +32,9 @@ class ChempropObject:
     def __init__(self,
                  smiles_column, 
                  target_column, 
-                 random_seed):
+                 random_seed,
+                 max_epochs = 50, 
+                 model = None):
         
         self.smiles_column = smiles_column
         self.target_column = target_column
@@ -38,8 +42,12 @@ class ChempropObject:
         self.seed = random_seed
 
         self.featurizer = featurizers.SimpleMoleculeMolGraphFeaturizer()
-        self.model = self.intialize_model()
-        self.trainer = self.initialize_trainer()
+        if(model == None):
+            self.model = self.intialize_model()
+        else:
+            self.update_model(model=model)
+            
+        self.trainer = self.initialize_trainer(max_epochs=max_epochs)
 
     def prepare_data(self, data):
         '''Prepare the data in a way that Chemprop wants'''
@@ -107,15 +115,24 @@ class ChempropObject:
         return model
     
 
-    def initialize_trainer(self):
+    def update_model(self, model):
+        '''Update the model with new hyperparameters'''
+        # mp = model['mp']
+        # agg = model['agg']
+        # ffn = model['ffn']
+
+        self.model = model
+
+
+    def initialize_trainer(self, max_epochs=50):
         ''' Initialize the model logger '''
 
         trainer = pl.Trainer(
-            logger=True,
+            logger=False,
             enable_progress_bar=True,
             accelerator="auto",  # auto-detect GPU
             devices=1,
-            max_epochs=50,
+            max_epochs=max_epochs,
             callbacks=[
                 ModelCheckpoint(
                     dirpath='checkpoints',
@@ -129,13 +146,14 @@ class ChempropObject:
 
         return trainer
     
-    def train_model(self, dataset):
+    def train_model(self, dataset, batch_size = 64):
 
+        print('Preparing Data. ')
         training_data = self.prepare_data(data=dataset)
-
-        training_loader = self.create_dataloader(dataset=training_data)
+        print('Creating the Dataloader. ')
+        training_loader = self.create_dataloader(dataset=training_data, batch_size=batch_size)
         #val_loader = self.create_dataloader(dataset=val_data, shuffle=False)
-
+        print('Fitting the trainer. ')
         self.trainer.fit(self.model, training_loader)
 
     def predict(self, dataset):
@@ -160,6 +178,29 @@ class ChempropObject:
         predictions = torch.cat(predictions, dim=0).numpy()
 
         return predictions
+    
+    def predict_row(self, row):
+        ''' Predict the values for the new dataset passed in '''
+
+        np.random.seed(self.seed)
+
+        data_point = [MoleculeDatapoint.from_smi(row[self.smiles_column])]
+        test_dset = MoleculeDataset(data_point, featurizer=self.featurizer)
+        test_loader = build_dataloader(test_dset, batch_size=64, shuffle=False, num_workers=0)
+
+        with torch.inference_mode():
+            pred_trainer = pl.Trainer(
+                logger=False,
+                enable_progress_bar=True,
+                accelerator="auto",
+                devices=1,
+            )
+            predictions = pred_trainer.predict(self.model, test_loader)
+
+        # Concatenate batch predictions
+        predictions = torch.cat(predictions, dim=0).numpy()
+        ## Predictions returns as a [[preds]] hence the [0][0]
+        return predictions[0][0]
     
     def retrain(self, dataset):
         ''' Update the model and retrain with new dataset'''

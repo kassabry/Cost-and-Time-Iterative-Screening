@@ -1,22 +1,29 @@
 name: discreteBO
 channels:
-  - rdkit
-  - defaults
+  - pytorch
   - conda-forge
 dependencies:
   - python=3.11
-  - pandas
+  - pip
+  # PyTorch CPU-only
+  - pytorch::pytorch
+  - pytorch::cpuonly
+  - nomkl
+  # Core scientific stack
   - numpy
-  - joblib
+  - scipy
+  - pandas
   - scikit-learn
   - matplotlib
-  - typing
-  - scipy
-  - tqdm
-  - pytorch
+  # BO
   - botorch
   - gpytorch
-  - torch_geometric
-  - pip
+  # Utilities explicitly imported
+  - joblib
+  - psutil
+  # pip-only packages
   - pip:
+    # Cheminformatics
     - rdkit
+    - chemprop
+    - gauche

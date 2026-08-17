@@ -19,10 +19,10 @@ transfer_input_files =  data/$(AID).csv, data/FDA_$(AID).csv, Alien.tar.gz
 transfer_output_remaps = "$(AID)_$(Seed).tar.gz = /home/rkassab/alien_runs/output/$(AID)_$(Seed).tar.gz"
 
 request_cpus = 1
-request_memory = 50 GB
+request_memory = 100 GB
 request_disk = 25 GB
 
-retry_request_memory = 100GB
+retry_request_memory = 300GB
 
-queue
-# queue Seed, AID from aid_seed_combos.txt
+#queue
+queue AID, Seed from aid_seed_combos.txt

@@ -1,0 +1,48 @@
+#! /bin/bash
+
+cluster_id=$1
+process_id=$2
+seed=$3
+aid=$4
+full_aid=$5
+
+# Extract checkpoint directory
+if [ -f checkpoints_${aid}_${seed}_${process_id}_random.tar.gz ]; then
+    tar -xzf checkpoints_${aid}_${seed}_${process_id}_random.tar.gz
+else
+    mkdir checkpoints_${aid}_${seed}_${process_id}_random/
+    #tar -czf checkpoints_$cluster_id_$process_id.tar.gz checkpoints_$cluster_id_$process_id
+fi
+
+if [ -f ${aid}_${seed}_${process_id}_random.tar.gz ]; then
+    tar -xzf ${aid}_${seed}_${process_id}_random.tar.gz
+fi
+mkdir -p ${aid}_${seed}_${process_id}_random/
+#python main.py --filename ../data/price_merged.csv --output_directory output --num_samples 0.25 --num_pos_samples 1.0 --num_clusters 100 --seed random --budget 50000 --iterations 5 --bo_points 150 --target_column Keck_Pria_AS_Retest --process_id 3 --job_id 3
+
+python  run_pipeline.py --mode full --filename ${full_aid} --output_directory ${aid}_${seed}_${process_id}/ \
+                        --training_data FDA_${full_aid} --num_samples 1.0 --num_pos_samples 1.0 \
+                        --seed ${seed} --budget 100000 --bo_points 250 --target_column PUBCHEM_ACTIVITY_OUTCOME --stage2 random \
+                        --checkpoint_dir checkpoints_${aid}_${seed}_${process_id}_random/ --smiles_column PUBCHEM_EXT_DATASOURCE_SMILES --activity_predictor forest \
+                        --iteration_cost_type varied
+
+python_exit_code="$?"
+
+if [[ "$python_exit_code" == "85" ]]; then 
+    echo "Checkpointing successfully"
+    tar -cvzf checkpoints_${aid}_${seed}_${process_id}_random.tar.gz checkpoints_${aid}_${seed}_${process_id}_random/
+    #tar -czvf ${aid}_${seed}_${process_id}_random.tar.gz ${aid}_${seed}_${process_id}_random/
+    exit 85
+elif [[ "$python_exit_code" == "1" ]]; then
+    echo "Encountered unexpected error"
+    tar -cvzf checkpoints_${aid}_${seed}_${process_id}_random.tar.gz checkpoints_${aid}_${seed}_${process_id}_random/
+    #tar -czvf ${aid}_${seed}_${process_id}_random.tar.gz ${aid}_${seed}_${process_id}_random/
+    exit 1
+else
+    echo "Finished executing successfully"
+    #rm checkpoints_${aid}_${seed}_${process_id}_random.tar.gz
+    #tar -cvzf checkpoints_${aid}_${seed}_${process_id}_random.tar.gz checkpoints_${aid}_${seed}_${process_id}_random/
+    tar -czvf ${aid}_${seed}_${process_id}_random.tar.gz ${aid}_${seed}_${process_id}_random/
+    exit 0
+fi
+## Move resulting files into an overarching folder --- debating whether to delete the checkpoints folder after runtime (but it does have some files the output does not)

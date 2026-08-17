@@ -1,0 +1,674 @@
+JOB bandit_1454_2089134 bandit_baseline.sub
+JOB bandit_unaware_1454_2089134 bandit_unaware_baseline.sub
+JOB plot_1454_2089134 plot_main.sub
+JOB bandit_1454_2369120 bandit_baseline.sub
+JOB bandit_unaware_1454_2369120 bandit_unaware_baseline.sub
+JOB plot_1454_2369120 plot_main.sub
+JOB bandit_1454_2795187 bandit_baseline.sub
+JOB bandit_unaware_1454_2795187 bandit_unaware_baseline.sub
+JOB plot_1454_2795187 plot_main.sub
+JOB bandit_1454_3692060 bandit_baseline.sub
+JOB bandit_unaware_1454_3692060 bandit_unaware_baseline.sub
+JOB plot_1454_3692060 plot_main.sub
+JOB bandit_1454_4764360 bandit_baseline.sub
+JOB bandit_unaware_1454_4764360 bandit_unaware_baseline.sub
+JOB plot_1454_4764360 plot_main.sub
+JOB bandit_1454_4814279 bandit_baseline.sub
+JOB bandit_unaware_1454_4814279 bandit_unaware_baseline.sub
+JOB plot_1454_4814279 plot_main.sub
+JOB bandit_1454_5087659 bandit_baseline.sub
+JOB bandit_unaware_1454_5087659 bandit_unaware_baseline.sub
+JOB plot_1454_5087659 plot_main.sub
+JOB bandit_1454_5216843 bandit_baseline.sub
+JOB bandit_unaware_1454_5216843 bandit_unaware_baseline.sub
+JOB plot_1454_5216843 plot_main.sub
+JOB bandit_1454_6199861 bandit_baseline.sub
+JOB bandit_unaware_1454_6199861 bandit_unaware_baseline.sub
+JOB plot_1454_6199861 plot_main.sub
+JOB bandit_1454_7034324 bandit_baseline.sub
+JOB bandit_unaware_1454_7034324 bandit_unaware_baseline.sub
+JOB plot_1454_7034324 plot_main.sub
+JOB bandit_1454_8290818 bandit_baseline.sub
+JOB bandit_unaware_1454_8290818 bandit_unaware_baseline.sub
+JOB plot_1454_8290818 plot_main.sub
+JOB bandit_1454_9601783 bandit_baseline.sub
+JOB bandit_unaware_1454_9601783 bandit_unaware_baseline.sub
+JOB plot_1454_9601783 plot_main.sub
+JOB bandit_1645851_2089134 bandit_baseline.sub
+JOB bandit_unaware_1645851_2089134 bandit_unaware_baseline.sub
+JOB plot_1645851_2089134 plot_main.sub
+JOB bandit_1645851_2369120 bandit_baseline.sub
+JOB bandit_unaware_1645851_2369120 bandit_unaware_baseline.sub
+JOB plot_1645851_2369120 plot_main.sub
+JOB bandit_1645851_2795187 bandit_baseline.sub
+JOB bandit_unaware_1645851_2795187 bandit_unaware_baseline.sub
+JOB plot_1645851_2795187 plot_main.sub
+JOB bandit_1645851_3692060 bandit_baseline.sub
+JOB bandit_unaware_1645851_3692060 bandit_unaware_baseline.sub
+JOB plot_1645851_3692060 plot_main.sub
+JOB bandit_1645851_4764360 bandit_baseline.sub
+JOB bandit_unaware_1645851_4764360 bandit_unaware_baseline.sub
+JOB plot_1645851_4764360 plot_main.sub
+JOB bandit_1645851_4814279 bandit_baseline.sub
+JOB bandit_unaware_1645851_4814279 bandit_unaware_baseline.sub
+JOB plot_1645851_4814279 plot_main.sub
+JOB bandit_1645851_5087659 bandit_baseline.sub
+JOB bandit_unaware_1645851_5087659 bandit_unaware_baseline.sub
+JOB plot_1645851_5087659 plot_main.sub
+JOB bandit_1645851_5216843 bandit_baseline.sub
+JOB bandit_unaware_1645851_5216843 bandit_unaware_baseline.sub
+JOB plot_1645851_5216843 plot_main.sub
+JOB bandit_1645851_6199861 bandit_baseline.sub
+JOB bandit_unaware_1645851_6199861 bandit_unaware_baseline.sub
+JOB plot_1645851_6199861 plot_main.sub
+JOB bandit_1645851_7034324 bandit_baseline.sub
+JOB bandit_unaware_1645851_7034324 bandit_unaware_baseline.sub
+JOB plot_1645851_7034324 plot_main.sub
+JOB bandit_1645851_8290818 bandit_baseline.sub
+JOB bandit_unaware_1645851_8290818 bandit_unaware_baseline.sub
+JOB plot_1645851_8290818 plot_main.sub
+JOB bandit_1645851_9601783 bandit_baseline.sub
+JOB bandit_unaware_1645851_9601783 bandit_unaware_baseline.sub
+JOB plot_1645851_9601783 plot_main.sub
+JOB bandit_1671188_2089134 bandit_baseline.sub
+JOB bandit_unaware_1671188_2089134 bandit_unaware_baseline.sub
+JOB plot_1671188_2089134 plot_main.sub
+JOB bandit_1671188_2369120 bandit_baseline.sub
+JOB bandit_unaware_1671188_2369120 bandit_unaware_baseline.sub
+JOB plot_1671188_2369120 plot_main.sub
+JOB bandit_1671188_2795187 bandit_baseline.sub
+JOB bandit_unaware_1671188_2795187 bandit_unaware_baseline.sub
+JOB plot_1671188_2795187 plot_main.sub
+JOB bandit_1671188_3692060 bandit_baseline.sub
+JOB bandit_unaware_1671188_3692060 bandit_unaware_baseline.sub
+JOB plot_1671188_3692060 plot_main.sub
+JOB bandit_1671188_4764360 bandit_baseline.sub
+JOB bandit_unaware_1671188_4764360 bandit_unaware_baseline.sub
+JOB plot_1671188_4764360 plot_main.sub
+JOB bandit_1671188_4814279 bandit_baseline.sub
+JOB bandit_unaware_1671188_4814279 bandit_unaware_baseline.sub
+JOB plot_1671188_4814279 plot_main.sub
+JOB bandit_1671188_5087659 bandit_baseline.sub
+JOB bandit_unaware_1671188_5087659 bandit_unaware_baseline.sub
+JOB plot_1671188_5087659 plot_main.sub
+JOB bandit_1671188_5216843 bandit_baseline.sub
+JOB bandit_unaware_1671188_5216843 bandit_unaware_baseline.sub
+JOB plot_1671188_5216843 plot_main.sub
+JOB bandit_1671188_6199861 bandit_baseline.sub
+JOB bandit_unaware_1671188_6199861 bandit_unaware_baseline.sub
+JOB plot_1671188_6199861 plot_main.sub
+JOB bandit_1671188_7034324 bandit_baseline.sub
+JOB bandit_unaware_1671188_7034324 bandit_unaware_baseline.sub
+JOB plot_1671188_7034324 plot_main.sub
+JOB bandit_1671188_8290818 bandit_baseline.sub
+JOB bandit_unaware_1671188_8290818 bandit_unaware_baseline.sub
+JOB plot_1671188_8290818 plot_main.sub
+JOB bandit_1671188_9601783 bandit_baseline.sub
+JOB bandit_unaware_1671188_9601783 bandit_unaware_baseline.sub
+JOB plot_1671188_9601783 plot_main.sub
+JOB bandit_1671194_2089134 bandit_baseline.sub
+JOB bandit_unaware_1671194_2089134 bandit_unaware_baseline.sub
+JOB plot_1671194_2089134 plot_main.sub
+JOB bandit_1671194_2369120 bandit_baseline.sub
+JOB bandit_unaware_1671194_2369120 bandit_unaware_baseline.sub
+JOB plot_1671194_2369120 plot_main.sub
+JOB bandit_1671194_2795187 bandit_baseline.sub
+JOB bandit_unaware_1671194_2795187 bandit_unaware_baseline.sub
+JOB plot_1671194_2795187 plot_main.sub
+JOB bandit_1671194_3692060 bandit_baseline.sub
+JOB bandit_unaware_1671194_3692060 bandit_unaware_baseline.sub
+JOB plot_1671194_3692060 plot_main.sub
+JOB bandit_1671194_4764360 bandit_baseline.sub
+JOB bandit_unaware_1671194_4764360 bandit_unaware_baseline.sub
+JOB plot_1671194_4764360 plot_main.sub
+JOB bandit_1671194_4814279 bandit_baseline.sub
+JOB bandit_unaware_1671194_4814279 bandit_unaware_baseline.sub
+JOB plot_1671194_4814279 plot_main.sub
+JOB bandit_1671194_5087659 bandit_baseline.sub
+JOB bandit_unaware_1671194_5087659 bandit_unaware_baseline.sub
+JOB plot_1671194_5087659 plot_main.sub
+JOB bandit_1671194_5216843 bandit_baseline.sub
+JOB bandit_unaware_1671194_5216843 bandit_unaware_baseline.sub
+JOB plot_1671194_5216843 plot_main.sub
+JOB bandit_1671194_6199861 bandit_baseline.sub
+JOB bandit_unaware_1671194_6199861 bandit_unaware_baseline.sub
+JOB plot_1671194_6199861 plot_main.sub
+JOB bandit_1671194_7034324 bandit_baseline.sub
+JOB bandit_unaware_1671194_7034324 bandit_unaware_baseline.sub
+JOB plot_1671194_7034324 plot_main.sub
+JOB bandit_1671194_8290818 bandit_baseline.sub
+JOB bandit_unaware_1671194_8290818 bandit_unaware_baseline.sub
+JOB plot_1671194_8290818 plot_main.sub
+JOB bandit_1671194_9601783 bandit_baseline.sub
+JOB bandit_unaware_1671194_9601783 bandit_unaware_baseline.sub
+JOB plot_1671194_9601783 plot_main.sub
+JOB bandit_1745857_2089134 bandit_baseline.sub
+JOB bandit_unaware_1745857_2089134 bandit_unaware_baseline.sub
+JOB plot_1745857_2089134 plot_main.sub
+JOB bandit_1745857_2369120 bandit_baseline.sub
+JOB bandit_unaware_1745857_2369120 bandit_unaware_baseline.sub
+JOB plot_1745857_2369120 plot_main.sub
+JOB bandit_1745857_2795187 bandit_baseline.sub
+JOB bandit_unaware_1745857_2795187 bandit_unaware_baseline.sub
+JOB plot_1745857_2795187 plot_main.sub
+JOB bandit_1745857_3692060 bandit_baseline.sub
+JOB bandit_unaware_1745857_3692060 bandit_unaware_baseline.sub
+JOB plot_1745857_3692060 plot_main.sub
+JOB bandit_1745857_4764360 bandit_baseline.sub
+JOB bandit_unaware_1745857_4764360 bandit_unaware_baseline.sub
+JOB plot_1745857_4764360 plot_main.sub
+JOB bandit_1745857_4814279 bandit_baseline.sub
+JOB bandit_unaware_1745857_4814279 bandit_unaware_baseline.sub
+JOB plot_1745857_4814279 plot_main.sub
+JOB bandit_1745857_5087659 bandit_baseline.sub
+JOB bandit_unaware_1745857_5087659 bandit_unaware_baseline.sub
+JOB plot_1745857_5087659 plot_main.sub
+JOB bandit_1745857_5216843 bandit_baseline.sub
+JOB bandit_unaware_1745857_5216843 bandit_unaware_baseline.sub
+JOB plot_1745857_5216843 plot_main.sub
+JOB bandit_1745857_6199861 bandit_baseline.sub
+JOB bandit_unaware_1745857_6199861 bandit_unaware_baseline.sub
+JOB plot_1745857_6199861 plot_main.sub
+JOB bandit_1745857_7034324 bandit_baseline.sub
+JOB bandit_unaware_1745857_7034324 bandit_unaware_baseline.sub
+JOB plot_1745857_7034324 plot_main.sub
+JOB bandit_1745857_8290818 bandit_baseline.sub
+JOB bandit_unaware_1745857_8290818 bandit_unaware_baseline.sub
+JOB plot_1745857_8290818 plot_main.sub
+JOB bandit_1745857_9601783 bandit_baseline.sub
+JOB bandit_unaware_1745857_9601783 bandit_unaware_baseline.sub
+JOB plot_1745857_9601783 plot_main.sub
+JOB bandit_2417_2089134 bandit_baseline.sub
+JOB bandit_unaware_2417_2089134 bandit_unaware_baseline.sub
+JOB plot_2417_2089134 plot_main.sub
+JOB bandit_2417_2369120 bandit_baseline.sub
+JOB bandit_unaware_2417_2369120 bandit_unaware_baseline.sub
+JOB plot_2417_2369120 plot_main.sub
+JOB bandit_2417_2795187 bandit_baseline.sub
+JOB bandit_unaware_2417_2795187 bandit_unaware_baseline.sub
+JOB plot_2417_2795187 plot_main.sub
+JOB bandit_2417_3692060 bandit_baseline.sub
+JOB bandit_unaware_2417_3692060 bandit_unaware_baseline.sub
+JOB plot_2417_3692060 plot_main.sub
+JOB bandit_2417_4764360 bandit_baseline.sub
+JOB bandit_unaware_2417_4764360 bandit_unaware_baseline.sub
+JOB plot_2417_4764360 plot_main.sub
+JOB bandit_2417_4814279 bandit_baseline.sub
+JOB bandit_unaware_2417_4814279 bandit_unaware_baseline.sub
+JOB plot_2417_4814279 plot_main.sub
+JOB bandit_2417_5087659 bandit_baseline.sub
+JOB bandit_unaware_2417_5087659 bandit_unaware_baseline.sub
+JOB plot_2417_5087659 plot_main.sub
+JOB bandit_2417_5216843 bandit_baseline.sub
+JOB bandit_unaware_2417_5216843 bandit_unaware_baseline.sub
+JOB plot_2417_5216843 plot_main.sub
+JOB bandit_2417_6199861 bandit_baseline.sub
+JOB bandit_unaware_2417_6199861 bandit_unaware_baseline.sub
+JOB plot_2417_6199861 plot_main.sub
+JOB bandit_2417_7034324 bandit_baseline.sub
+JOB bandit_unaware_2417_7034324 bandit_unaware_baseline.sub
+JOB plot_2417_7034324 plot_main.sub
+JOB bandit_2417_8290818 bandit_baseline.sub
+JOB bandit_unaware_2417_8290818 bandit_unaware_baseline.sub
+JOB plot_2417_8290818 plot_main.sub
+JOB bandit_2417_9601783 bandit_baseline.sub
+JOB bandit_unaware_2417_9601783 bandit_unaware_baseline.sub
+JOB plot_2417_9601783 plot_main.sub
+JOB bandit_881_2089134 bandit_baseline.sub
+JOB bandit_unaware_881_2089134 bandit_unaware_baseline.sub
+JOB plot_881_2089134 plot_main.sub
+JOB bandit_881_2369120 bandit_baseline.sub
+JOB bandit_unaware_881_2369120 bandit_unaware_baseline.sub
+JOB plot_881_2369120 plot_main.sub
+JOB bandit_881_2795187 bandit_baseline.sub
+JOB bandit_unaware_881_2795187 bandit_unaware_baseline.sub
+JOB plot_881_2795187 plot_main.sub
+JOB bandit_881_3692060 bandit_baseline.sub
+JOB bandit_unaware_881_3692060 bandit_unaware_baseline.sub
+JOB plot_881_3692060 plot_main.sub
+JOB bandit_881_4764360 bandit_baseline.sub
+JOB bandit_unaware_881_4764360 bandit_unaware_baseline.sub
+JOB plot_881_4764360 plot_main.sub
+JOB bandit_881_4814279 bandit_baseline.sub
+JOB bandit_unaware_881_4814279 bandit_unaware_baseline.sub
+JOB plot_881_4814279 plot_main.sub
+JOB bandit_881_5087659 bandit_baseline.sub
+JOB bandit_unaware_881_5087659 bandit_unaware_baseline.sub
+JOB plot_881_5087659 plot_main.sub
+JOB bandit_881_5216843 bandit_baseline.sub
+JOB bandit_unaware_881_5216843 bandit_unaware_baseline.sub
+JOB plot_881_5216843 plot_main.sub
+JOB bandit_881_6199861 bandit_baseline.sub
+JOB bandit_unaware_881_6199861 bandit_unaware_baseline.sub
+JOB plot_881_6199861 plot_main.sub
+JOB bandit_881_7034324 bandit_baseline.sub
+JOB bandit_unaware_881_7034324 bandit_unaware_baseline.sub
+JOB plot_881_7034324 plot_main.sub
+JOB bandit_881_8290818 bandit_baseline.sub
+JOB bandit_unaware_881_8290818 bandit_unaware_baseline.sub
+JOB plot_881_8290818 plot_main.sub
+JOB bandit_881_9601783 bandit_baseline.sub
+JOB bandit_unaware_881_9601783 bandit_unaware_baseline.sub
+JOB plot_881_9601783 plot_main.sub
+JOB bandit_902_2089134 bandit_baseline.sub
+JOB bandit_unaware_902_2089134 bandit_unaware_baseline.sub
+JOB plot_902_2089134 plot_main.sub
+JOB bandit_902_2369120 bandit_baseline.sub
+JOB bandit_unaware_902_2369120 bandit_unaware_baseline.sub
+JOB plot_902_2369120 plot_main.sub
+JOB bandit_902_2795187 bandit_baseline.sub
+JOB bandit_unaware_902_2795187 bandit_unaware_baseline.sub
+JOB plot_902_2795187 plot_main.sub
+JOB bandit_902_3692060 bandit_baseline.sub
+JOB bandit_unaware_902_3692060 bandit_unaware_baseline.sub
+JOB plot_902_3692060 plot_main.sub
+JOB bandit_902_4764360 bandit_baseline.sub
+JOB bandit_unaware_902_4764360 bandit_unaware_baseline.sub
+JOB plot_902_4764360 plot_main.sub
+JOB bandit_902_4814279 bandit_baseline.sub
+JOB bandit_unaware_902_4814279 bandit_unaware_baseline.sub
+JOB plot_902_4814279 plot_main.sub
+JOB bandit_902_5087659 bandit_baseline.sub
+JOB bandit_unaware_902_5087659 bandit_unaware_baseline.sub
+JOB plot_902_5087659 plot_main.sub
+JOB bandit_902_5216843 bandit_baseline.sub
+JOB bandit_unaware_902_5216843 bandit_unaware_baseline.sub
+JOB plot_902_5216843 plot_main.sub
+JOB bandit_902_6199861 bandit_baseline.sub
+JOB bandit_unaware_902_6199861 bandit_unaware_baseline.sub
+JOB plot_902_6199861 plot_main.sub
+JOB bandit_902_7034324 bandit_baseline.sub
+JOB bandit_unaware_902_7034324 bandit_unaware_baseline.sub
+JOB plot_902_7034324 plot_main.sub
+JOB bandit_902_8290818 bandit_baseline.sub
+JOB bandit_unaware_902_8290818 bandit_unaware_baseline.sub
+JOB plot_902_8290818 plot_main.sub
+JOB bandit_902_9601783 bandit_baseline.sub
+JOB bandit_unaware_902_9601783 bandit_unaware_baseline.sub
+JOB plot_902_9601783 plot_main.sub
+
+VARS bandit_1454_2089134 AID="AID_1454" Seed="2089134" Full_Path="AID_1454.csv"
+VARS bandit_unaware_1454_2089134 AID="AID_1454" Seed="2089134" Full_Path="AID_1454.csv"
+VARS plot_1454_2089134 AID="AID_1454" Seed="2089134" Full_Path="AID_1454.csv"
+VARS bandit_1454_2369120 AID="AID_1454" Seed="2369120" Full_Path="AID_1454.csv"
+VARS bandit_unaware_1454_2369120 AID="AID_1454" Seed="2369120" Full_Path="AID_1454.csv"
+VARS plot_1454_2369120 AID="AID_1454" Seed="2369120" Full_Path="AID_1454.csv"
+VARS bandit_1454_2795187 AID="AID_1454" Seed="2795187" Full_Path="AID_1454.csv"
+VARS bandit_unaware_1454_2795187 AID="AID_1454" Seed="2795187" Full_Path="AID_1454.csv"
+VARS plot_1454_2795187 AID="AID_1454" Seed="2795187" Full_Path="AID_1454.csv"
+VARS bandit_1454_3692060 AID="AID_1454" Seed="3692060" Full_Path="AID_1454.csv"
+VARS bandit_unaware_1454_3692060 AID="AID_1454" Seed="3692060" Full_Path="AID_1454.csv"
+VARS plot_1454_3692060 AID="AID_1454" Seed="3692060" Full_Path="AID_1454.csv"
+VARS bandit_1454_4764360 AID="AID_1454" Seed="4764360" Full_Path="AID_1454.csv"
+VARS bandit_unaware_1454_4764360 AID="AID_1454" Seed="4764360" Full_Path="AID_1454.csv"
+VARS plot_1454_4764360 AID="AID_1454" Seed="4764360" Full_Path="AID_1454.csv"
+VARS bandit_1454_4814279 AID="AID_1454" Seed="4814279" Full_Path="AID_1454.csv"
+VARS bandit_unaware_1454_4814279 AID="AID_1454" Seed="4814279" Full_Path="AID_1454.csv"
+VARS plot_1454_4814279 AID="AID_1454" Seed="4814279" Full_Path="AID_1454.csv"
+VARS bandit_1454_5087659 AID="AID_1454" Seed="5087659" Full_Path="AID_1454.csv"
+VARS bandit_unaware_1454_5087659 AID="AID_1454" Seed="5087659" Full_Path="AID_1454.csv"
+VARS plot_1454_5087659 AID="AID_1454" Seed="5087659" Full_Path="AID_1454.csv"
+VARS bandit_1454_5216843 AID="AID_1454" Seed="5216843" Full_Path="AID_1454.csv"
+VARS bandit_unaware_1454_5216843 AID="AID_1454" Seed="5216843" Full_Path="AID_1454.csv"
+VARS plot_1454_5216843 AID="AID_1454" Seed="5216843" Full_Path="AID_1454.csv"
+VARS bandit_1454_6199861 AID="AID_1454" Seed="6199861" Full_Path="AID_1454.csv"
+VARS bandit_unaware_1454_6199861 AID="AID_1454" Seed="6199861" Full_Path="AID_1454.csv"
+VARS plot_1454_6199861 AID="AID_1454" Seed="6199861" Full_Path="AID_1454.csv"
+VARS bandit_1454_7034324 AID="AID_1454" Seed="7034324" Full_Path="AID_1454.csv"
+VARS bandit_unaware_1454_7034324 AID="AID_1454" Seed="7034324" Full_Path="AID_1454.csv"
+VARS plot_1454_7034324 AID="AID_1454" Seed="7034324" Full_Path="AID_1454.csv"
+VARS bandit_1454_8290818 AID="AID_1454" Seed="8290818" Full_Path="AID_1454.csv"
+VARS bandit_unaware_1454_8290818 AID="AID_1454" Seed="8290818" Full_Path="AID_1454.csv"
+VARS plot_1454_8290818 AID="AID_1454" Seed="8290818" Full_Path="AID_1454.csv"
+VARS bandit_1454_9601783 AID="AID_1454" Seed="9601783" Full_Path="AID_1454.csv"
+VARS bandit_unaware_1454_9601783 AID="AID_1454" Seed="9601783" Full_Path="AID_1454.csv"
+VARS plot_1454_9601783 AID="AID_1454" Seed="9601783" Full_Path="AID_1454.csv"
+VARS bandit_1645851_2089134 AID="AID_1645851" Seed="2089134" Full_Path="AID_1645851.csv"
+VARS bandit_unaware_1645851_2089134 AID="AID_1645851" Seed="2089134" Full_Path="AID_1645851.csv"
+VARS plot_1645851_2089134 AID="AID_1645851" Seed="2089134" Full_Path="AID_1645851.csv"
+VARS bandit_1645851_2369120 AID="AID_1645851" Seed="2369120" Full_Path="AID_1645851.csv"
+VARS bandit_unaware_1645851_2369120 AID="AID_1645851" Seed="2369120" Full_Path="AID_1645851.csv"
+VARS plot_1645851_2369120 AID="AID_1645851" Seed="2369120" Full_Path="AID_1645851.csv"
+VARS bandit_1645851_2795187 AID="AID_1645851" Seed="2795187" Full_Path="AID_1645851.csv"
+VARS bandit_unaware_1645851_2795187 AID="AID_1645851" Seed="2795187" Full_Path="AID_1645851.csv"
+VARS plot_1645851_2795187 AID="AID_1645851" Seed="2795187" Full_Path="AID_1645851.csv"
+VARS bandit_1645851_3692060 AID="AID_1645851" Seed="3692060" Full_Path="AID_1645851.csv"
+VARS bandit_unaware_1645851_3692060 AID="AID_1645851" Seed="3692060" Full_Path="AID_1645851.csv"
+VARS plot_1645851_3692060 AID="AID_1645851" Seed="3692060" Full_Path="AID_1645851.csv"
+VARS bandit_1645851_4764360 AID="AID_1645851" Seed="4764360" Full_Path="AID_1645851.csv"
+VARS bandit_unaware_1645851_4764360 AID="AID_1645851" Seed="4764360" Full_Path="AID_1645851.csv"
+VARS plot_1645851_4764360 AID="AID_1645851" Seed="4764360" Full_Path="AID_1645851.csv"
+VARS bandit_1645851_4814279 AID="AID_1645851" Seed="4814279" Full_Path="AID_1645851.csv"
+VARS bandit_unaware_1645851_4814279 AID="AID_1645851" Seed="4814279" Full_Path="AID_1645851.csv"
+VARS plot_1645851_4814279 AID="AID_1645851" Seed="4814279" Full_Path="AID_1645851.csv"
+VARS bandit_1645851_5087659 AID="AID_1645851" Seed="5087659" Full_Path="AID_1645851.csv"
+VARS bandit_unaware_1645851_5087659 AID="AID_1645851" Seed="5087659" Full_Path="AID_1645851.csv"
+VARS plot_1645851_5087659 AID="AID_1645851" Seed="5087659" Full_Path="AID_1645851.csv"
+VARS bandit_1645851_5216843 AID="AID_1645851" Seed="5216843" Full_Path="AID_1645851.csv"
+VARS bandit_unaware_1645851_5216843 AID="AID_1645851" Seed="5216843" Full_Path="AID_1645851.csv"
+VARS plot_1645851_5216843 AID="AID_1645851" Seed="5216843" Full_Path="AID_1645851.csv"
+VARS bandit_1645851_6199861 AID="AID_1645851" Seed="6199861" Full_Path="AID_1645851.csv"
+VARS bandit_unaware_1645851_6199861 AID="AID_1645851" Seed="6199861" Full_Path="AID_1645851.csv"
+VARS plot_1645851_6199861 AID="AID_1645851" Seed="6199861" Full_Path="AID_1645851.csv"
+VARS bandit_1645851_7034324 AID="AID_1645851" Seed="7034324" Full_Path="AID_1645851.csv"
+VARS bandit_unaware_1645851_7034324 AID="AID_1645851" Seed="7034324" Full_Path="AID_1645851.csv"
+VARS plot_1645851_7034324 AID="AID_1645851" Seed="7034324" Full_Path="AID_1645851.csv"
+VARS bandit_1645851_8290818 AID="AID_1645851" Seed="8290818" Full_Path="AID_1645851.csv"
+VARS bandit_unaware_1645851_8290818 AID="AID_1645851" Seed="8290818" Full_Path="AID_1645851.csv"
+VARS plot_1645851_8290818 AID="AID_1645851" Seed="8290818" Full_Path="AID_1645851.csv"
+VARS bandit_1645851_9601783 AID="AID_1645851" Seed="9601783" Full_Path="AID_1645851.csv"
+VARS bandit_unaware_1645851_9601783 AID="AID_1645851" Seed="9601783" Full_Path="AID_1645851.csv"
+VARS plot_1645851_9601783 AID="AID_1645851" Seed="9601783" Full_Path="AID_1645851.csv"
+VARS bandit_1671188_2089134 AID="AID_1671188" Seed="2089134" Full_Path="AID_1671188.csv"
+VARS bandit_unaware_1671188_2089134 AID="AID_1671188" Seed="2089134" Full_Path="AID_1671188.csv"
+VARS plot_1671188_2089134 AID="AID_1671188" Seed="2089134" Full_Path="AID_1671188.csv"
+VARS bandit_1671188_2369120 AID="AID_1671188" Seed="2369120" Full_Path="AID_1671188.csv"
+VARS bandit_unaware_1671188_2369120 AID="AID_1671188" Seed="2369120" Full_Path="AID_1671188.csv"
+VARS plot_1671188_2369120 AID="AID_1671188" Seed="2369120" Full_Path="AID_1671188.csv"
+VARS bandit_1671188_2795187 AID="AID_1671188" Seed="2795187" Full_Path="AID_1671188.csv"
+VARS bandit_unaware_1671188_2795187 AID="AID_1671188" Seed="2795187" Full_Path="AID_1671188.csv"
+VARS plot_1671188_2795187 AID="AID_1671188" Seed="2795187" Full_Path="AID_1671188.csv"
+VARS bandit_1671188_3692060 AID="AID_1671188" Seed="3692060" Full_Path="AID_1671188.csv"
+VARS bandit_unaware_1671188_3692060 AID="AID_1671188" Seed="3692060" Full_Path="AID_1671188.csv"
+VARS plot_1671188_3692060 AID="AID_1671188" Seed="3692060" Full_Path="AID_1671188.csv"
+VARS bandit_1671188_4764360 AID="AID_1671188" Seed="4764360" Full_Path="AID_1671188.csv"
+VARS bandit_unaware_1671188_4764360 AID="AID_1671188" Seed="4764360" Full_Path="AID_1671188.csv"
+VARS plot_1671188_4764360 AID="AID_1671188" Seed="4764360" Full_Path="AID_1671188.csv"
+VARS bandit_1671188_4814279 AID="AID_1671188" Seed="4814279" Full_Path="AID_1671188.csv"
+VARS bandit_unaware_1671188_4814279 AID="AID_1671188" Seed="4814279" Full_Path="AID_1671188.csv"
+VARS plot_1671188_4814279 AID="AID_1671188" Seed="4814279" Full_Path="AID_1671188.csv"
+VARS bandit_1671188_5087659 AID="AID_1671188" Seed="5087659" Full_Path="AID_1671188.csv"
+VARS bandit_unaware_1671188_5087659 AID="AID_1671188" Seed="5087659" Full_Path="AID_1671188.csv"
+VARS plot_1671188_5087659 AID="AID_1671188" Seed="5087659" Full_Path="AID_1671188.csv"
+VARS bandit_1671188_5216843 AID="AID_1671188" Seed="5216843" Full_Path="AID_1671188.csv"
+VARS bandit_unaware_1671188_5216843 AID="AID_1671188" Seed="5216843" Full_Path="AID_1671188.csv"
+VARS plot_1671188_5216843 AID="AID_1671188" Seed="5216843" Full_Path="AID_1671188.csv"
+VARS bandit_1671188_6199861 AID="AID_1671188" Seed="6199861" Full_Path="AID_1671188.csv"
+VARS bandit_unaware_1671188_6199861 AID="AID_1671188" Seed="6199861" Full_Path="AID_1671188.csv"
+VARS plot_1671188_6199861 AID="AID_1671188" Seed="6199861" Full_Path="AID_1671188.csv"
+VARS bandit_1671188_7034324 AID="AID_1671188" Seed="7034324" Full_Path="AID_1671188.csv"
+VARS bandit_unaware_1671188_7034324 AID="AID_1671188" Seed="7034324" Full_Path="AID_1671188.csv"
+VARS plot_1671188_7034324 AID="AID_1671188" Seed="7034324" Full_Path="AID_1671188.csv"
+VARS bandit_1671188_8290818 AID="AID_1671188" Seed="8290818" Full_Path="AID_1671188.csv"
+VARS bandit_unaware_1671188_8290818 AID="AID_1671188" Seed="8290818" Full_Path="AID_1671188.csv"
+VARS plot_1671188_8290818 AID="AID_1671188" Seed="8290818" Full_Path="AID_1671188.csv"
+VARS bandit_1671188_9601783 AID="AID_1671188" Seed="9601783" Full_Path="AID_1671188.csv"
+VARS bandit_unaware_1671188_9601783 AID="AID_1671188" Seed="9601783" Full_Path="AID_1671188.csv"
+VARS plot_1671188_9601783 AID="AID_1671188" Seed="9601783" Full_Path="AID_1671188.csv"
+VARS bandit_1671194_2089134 AID="AID_1671194" Seed="2089134" Full_Path="AID_1671194.csv"
+VARS bandit_unaware_1671194_2089134 AID="AID_1671194" Seed="2089134" Full_Path="AID_1671194.csv"
+VARS plot_1671194_2089134 AID="AID_1671194" Seed="2089134" Full_Path="AID_1671194.csv"
+VARS bandit_1671194_2369120 AID="AID_1671194" Seed="2369120" Full_Path="AID_1671194.csv"
+VARS bandit_unaware_1671194_2369120 AID="AID_1671194" Seed="2369120" Full_Path="AID_1671194.csv"
+VARS plot_1671194_2369120 AID="AID_1671194" Seed="2369120" Full_Path="AID_1671194.csv"
+VARS bandit_1671194_2795187 AID="AID_1671194" Seed="2795187" Full_Path="AID_1671194.csv"
+VARS bandit_unaware_1671194_2795187 AID="AID_1671194" Seed="2795187" Full_Path="AID_1671194.csv"
+VARS plot_1671194_2795187 AID="AID_1671194" Seed="2795187" Full_Path="AID_1671194.csv"
+VARS bandit_1671194_3692060 AID="AID_1671194" Seed="3692060" Full_Path="AID_1671194.csv"
+VARS bandit_unaware_1671194_3692060 AID="AID_1671194" Seed="3692060" Full_Path="AID_1671194.csv"
+VARS plot_1671194_3692060 AID="AID_1671194" Seed="3692060" Full_Path="AID_1671194.csv"
+VARS bandit_1671194_4764360 AID="AID_1671194" Seed="4764360" Full_Path="AID_1671194.csv"
+VARS bandit_unaware_1671194_4764360 AID="AID_1671194" Seed="4764360" Full_Path="AID_1671194.csv"
+VARS plot_1671194_4764360 AID="AID_1671194" Seed="4764360" Full_Path="AID_1671194.csv"
+VARS bandit_1671194_4814279 AID="AID_1671194" Seed="4814279" Full_Path="AID_1671194.csv"
+VARS bandit_unaware_1671194_4814279 AID="AID_1671194" Seed="4814279" Full_Path="AID_1671194.csv"
+VARS plot_1671194_4814279 AID="AID_1671194" Seed="4814279" Full_Path="AID_1671194.csv"
+VARS bandit_1671194_5087659 AID="AID_1671194" Seed="5087659" Full_Path="AID_1671194.csv"
+VARS bandit_unaware_1671194_5087659 AID="AID_1671194" Seed="5087659" Full_Path="AID_1671194.csv"
+VARS plot_1671194_5087659 AID="AID_1671194" Seed="5087659" Full_Path="AID_1671194.csv"
+VARS bandit_1671194_5216843 AID="AID_1671194" Seed="5216843" Full_Path="AID_1671194.csv"
+VARS bandit_unaware_1671194_5216843 AID="AID_1671194" Seed="5216843" Full_Path="AID_1671194.csv"
+VARS plot_1671194_5216843 AID="AID_1671194" Seed="5216843" Full_Path="AID_1671194.csv"
+VARS bandit_1671194_6199861 AID="AID_1671194" Seed="6199861" Full_Path="AID_1671194.csv"
+VARS bandit_unaware_1671194_6199861 AID="AID_1671194" Seed="6199861" Full_Path="AID_1671194.csv"
+VARS plot_1671194_6199861 AID="AID_1671194" Seed="6199861" Full_Path="AID_1671194.csv"
+VARS bandit_1671194_7034324 AID="AID_1671194" Seed="7034324" Full_Path="AID_1671194.csv"
+VARS bandit_unaware_1671194_7034324 AID="AID_1671194" Seed="7034324" Full_Path="AID_1671194.csv"
+VARS plot_1671194_7034324 AID="AID_1671194" Seed="7034324" Full_Path="AID_1671194.csv"
+VARS bandit_1671194_8290818 AID="AID_1671194" Seed="8290818" Full_Path="AID_1671194.csv"
+VARS bandit_unaware_1671194_8290818 AID="AID_1671194" Seed="8290818" Full_Path="AID_1671194.csv"
+VARS plot_1671194_8290818 AID="AID_1671194" Seed="8290818" Full_Path="AID_1671194.csv"
+VARS bandit_1671194_9601783 AID="AID_1671194" Seed="9601783" Full_Path="AID_1671194.csv"
+VARS bandit_unaware_1671194_9601783 AID="AID_1671194" Seed="9601783" Full_Path="AID_1671194.csv"
+VARS plot_1671194_9601783 AID="AID_1671194" Seed="9601783" Full_Path="AID_1671194.csv"
+VARS bandit_1745857_2089134 AID="AID_1745857" Seed="2089134" Full_Path="AID_1745857.csv"
+VARS bandit_unaware_1745857_2089134 AID="AID_1745857" Seed="2089134" Full_Path="AID_1745857.csv"
+VARS plot_1745857_2089134 AID="AID_1745857" Seed="2089134" Full_Path="AID_1745857.csv"
+VARS bandit_1745857_2369120 AID="AID_1745857" Seed="2369120" Full_Path="AID_1745857.csv"
+VARS bandit_unaware_1745857_2369120 AID="AID_1745857" Seed="2369120" Full_Path="AID_1745857.csv"
+VARS plot_1745857_2369120 AID="AID_1745857" Seed="2369120" Full_Path="AID_1745857.csv"
+VARS bandit_1745857_2795187 AID="AID_1745857" Seed="2795187" Full_Path="AID_1745857.csv"
+VARS bandit_unaware_1745857_2795187 AID="AID_1745857" Seed="2795187" Full_Path="AID_1745857.csv"
+VARS plot_1745857_2795187 AID="AID_1745857" Seed="2795187" Full_Path="AID_1745857.csv"
+VARS bandit_1745857_3692060 AID="AID_1745857" Seed="3692060" Full_Path="AID_1745857.csv"
+VARS bandit_unaware_1745857_3692060 AID="AID_1745857" Seed="3692060" Full_Path="AID_1745857.csv"
+VARS plot_1745857_3692060 AID="AID_1745857" Seed="3692060" Full_Path="AID_1745857.csv"
+VARS bandit_1745857_4764360 AID="AID_1745857" Seed="4764360" Full_Path="AID_1745857.csv"
+VARS bandit_unaware_1745857_4764360 AID="AID_1745857" Seed="4764360" Full_Path="AID_1745857.csv"
+VARS plot_1745857_4764360 AID="AID_1745857" Seed="4764360" Full_Path="AID_1745857.csv"
+VARS bandit_1745857_4814279 AID="AID_1745857" Seed="4814279" Full_Path="AID_1745857.csv"
+VARS bandit_unaware_1745857_4814279 AID="AID_1745857" Seed="4814279" Full_Path="AID_1745857.csv"
+VARS plot_1745857_4814279 AID="AID_1745857" Seed="4814279" Full_Path="AID_1745857.csv"
+VARS bandit_1745857_5087659 AID="AID_1745857" Seed="5087659" Full_Path="AID_1745857.csv"
+VARS bandit_unaware_1745857_5087659 AID="AID_1745857" Seed="5087659" Full_Path="AID_1745857.csv"
+VARS plot_1745857_5087659 AID="AID_1745857" Seed="5087659" Full_Path="AID_1745857.csv"
+VARS bandit_1745857_5216843 AID="AID_1745857" Seed="5216843" Full_Path="AID_1745857.csv"
+VARS bandit_unaware_1745857_5216843 AID="AID_1745857" Seed="5216843" Full_Path="AID_1745857.csv"
+VARS plot_1745857_5216843 AID="AID_1745857" Seed="5216843" Full_Path="AID_1745857.csv"
+VARS bandit_1745857_6199861 AID="AID_1745857" Seed="6199861" Full_Path="AID_1745857.csv"
+VARS bandit_unaware_1745857_6199861 AID="AID_1745857" Seed="6199861" Full_Path="AID_1745857.csv"
+VARS plot_1745857_6199861 AID="AID_1745857" Seed="6199861" Full_Path="AID_1745857.csv"
+VARS bandit_1745857_7034324 AID="AID_1745857" Seed="7034324" Full_Path="AID_1745857.csv"
+VARS bandit_unaware_1745857_7034324 AID="AID_1745857" Seed="7034324" Full_Path="AID_1745857.csv"
+VARS plot_1745857_7034324 AID="AID_1745857" Seed="7034324" Full_Path="AID_1745857.csv"
+VARS bandit_1745857_8290818 AID="AID_1745857" Seed="8290818" Full_Path="AID_1745857.csv"
+VARS bandit_unaware_1745857_8290818 AID="AID_1745857" Seed="8290818" Full_Path="AID_1745857.csv"
+VARS plot_1745857_8290818 AID="AID_1745857" Seed="8290818" Full_Path="AID_1745857.csv"
+VARS bandit_1745857_9601783 AID="AID_1745857" Seed="9601783" Full_Path="AID_1745857.csv"
+VARS bandit_unaware_1745857_9601783 AID="AID_1745857" Seed="9601783" Full_Path="AID_1745857.csv"
+VARS plot_1745857_9601783 AID="AID_1745857" Seed="9601783" Full_Path="AID_1745857.csv"
+VARS bandit_2417_2089134 AID="AID_2417" Seed="2089134" Full_Path="AID_2417.csv"
+VARS bandit_unaware_2417_2089134 AID="AID_2417" Seed="2089134" Full_Path="AID_2417.csv"
+VARS plot_2417_2089134 AID="AID_2417" Seed="2089134" Full_Path="AID_2417.csv"
+VARS bandit_2417_2369120 AID="AID_2417" Seed="2369120" Full_Path="AID_2417.csv"
+VARS bandit_unaware_2417_2369120 AID="AID_2417" Seed="2369120" Full_Path="AID_2417.csv"
+VARS plot_2417_2369120 AID="AID_2417" Seed="2369120" Full_Path="AID_2417.csv"
+VARS bandit_2417_2795187 AID="AID_2417" Seed="2795187" Full_Path="AID_2417.csv"
+VARS bandit_unaware_2417_2795187 AID="AID_2417" Seed="2795187" Full_Path="AID_2417.csv"
+VARS plot_2417_2795187 AID="AID_2417" Seed="2795187" Full_Path="AID_2417.csv"
+VARS bandit_2417_3692060 AID="AID_2417" Seed="3692060" Full_Path="AID_2417.csv"
+VARS bandit_unaware_2417_3692060 AID="AID_2417" Seed="3692060" Full_Path="AID_2417.csv"
+VARS plot_2417_3692060 AID="AID_2417" Seed="3692060" Full_Path="AID_2417.csv"
+VARS bandit_2417_4764360 AID="AID_2417" Seed="4764360" Full_Path="AID_2417.csv"
+VARS bandit_unaware_2417_4764360 AID="AID_2417" Seed="4764360" Full_Path="AID_2417.csv"
+VARS plot_2417_4764360 AID="AID_2417" Seed="4764360" Full_Path="AID_2417.csv"
+VARS bandit_2417_4814279 AID="AID_2417" Seed="4814279" Full_Path="AID_2417.csv"
+VARS bandit_unaware_2417_4814279 AID="AID_2417" Seed="4814279" Full_Path="AID_2417.csv"
+VARS plot_2417_4814279 AID="AID_2417" Seed="4814279" Full_Path="AID_2417.csv"
+VARS bandit_2417_5087659 AID="AID_2417" Seed="5087659" Full_Path="AID_2417.csv"
+VARS bandit_unaware_2417_5087659 AID="AID_2417" Seed="5087659" Full_Path="AID_2417.csv"
+VARS plot_2417_5087659 AID="AID_2417" Seed="5087659" Full_Path="AID_2417.csv"
+VARS bandit_2417_5216843 AID="AID_2417" Seed="5216843" Full_Path="AID_2417.csv"
+VARS bandit_unaware_2417_5216843 AID="AID_2417" Seed="5216843" Full_Path="AID_2417.csv"
+VARS plot_2417_5216843 AID="AID_2417" Seed="5216843" Full_Path="AID_2417.csv"
+VARS bandit_2417_6199861 AID="AID_2417" Seed="6199861" Full_Path="AID_2417.csv"
+VARS bandit_unaware_2417_6199861 AID="AID_2417" Seed="6199861" Full_Path="AID_2417.csv"
+VARS plot_2417_6199861 AID="AID_2417" Seed="6199861" Full_Path="AID_2417.csv"
+VARS bandit_2417_7034324 AID="AID_2417" Seed="7034324" Full_Path="AID_2417.csv"
+VARS bandit_unaware_2417_7034324 AID="AID_2417" Seed="7034324" Full_Path="AID_2417.csv"
+VARS plot_2417_7034324 AID="AID_2417" Seed="7034324" Full_Path="AID_2417.csv"
+VARS bandit_2417_8290818 AID="AID_2417" Seed="8290818" Full_Path="AID_2417.csv"
+VARS bandit_unaware_2417_8290818 AID="AID_2417" Seed="8290818" Full_Path="AID_2417.csv"
+VARS plot_2417_8290818 AID="AID_2417" Seed="8290818" Full_Path="AID_2417.csv"
+VARS bandit_2417_9601783 AID="AID_2417" Seed="9601783" Full_Path="AID_2417.csv"
+VARS bandit_unaware_2417_9601783 AID="AID_2417" Seed="9601783" Full_Path="AID_2417.csv"
+VARS plot_2417_9601783 AID="AID_2417" Seed="9601783" Full_Path="AID_2417.csv"
+VARS bandit_881_2089134 AID="AID_881" Seed="2089134" Full_Path="AID_881.csv"
+VARS bandit_unaware_881_2089134 AID="AID_881" Seed="2089134" Full_Path="AID_881.csv"
+VARS plot_881_2089134 AID="AID_881" Seed="2089134" Full_Path="AID_881.csv"
+VARS bandit_881_2369120 AID="AID_881" Seed="2369120" Full_Path="AID_881.csv"
+VARS bandit_unaware_881_2369120 AID="AID_881" Seed="2369120" Full_Path="AID_881.csv"
+VARS plot_881_2369120 AID="AID_881" Seed="2369120" Full_Path="AID_881.csv"
+VARS bandit_881_2795187 AID="AID_881" Seed="2795187" Full_Path="AID_881.csv"
+VARS bandit_unaware_881_2795187 AID="AID_881" Seed="2795187" Full_Path="AID_881.csv"
+VARS plot_881_2795187 AID="AID_881" Seed="2795187" Full_Path="AID_881.csv"
+VARS bandit_881_3692060 AID="AID_881" Seed="3692060" Full_Path="AID_881.csv"
+VARS bandit_unaware_881_3692060 AID="AID_881" Seed="3692060" Full_Path="AID_881.csv"
+VARS plot_881_3692060 AID="AID_881" Seed="3692060" Full_Path="AID_881.csv"
+VARS bandit_881_4764360 AID="AID_881" Seed="4764360" Full_Path="AID_881.csv"
+VARS bandit_unaware_881_4764360 AID="AID_881" Seed="4764360" Full_Path="AID_881.csv"
+VARS plot_881_4764360 AID="AID_881" Seed="4764360" Full_Path="AID_881.csv"
+VARS bandit_881_4814279 AID="AID_881" Seed="4814279" Full_Path="AID_881.csv"
+VARS bandit_unaware_881_4814279 AID="AID_881" Seed="4814279" Full_Path="AID_881.csv"
+VARS plot_881_4814279 AID="AID_881" Seed="4814279" Full_Path="AID_881.csv"
+VARS bandit_881_5087659 AID="AID_881" Seed="5087659" Full_Path="AID_881.csv"
+VARS bandit_unaware_881_5087659 AID="AID_881" Seed="5087659" Full_Path="AID_881.csv"
+VARS plot_881_5087659 AID="AID_881" Seed="5087659" Full_Path="AID_881.csv"
+VARS bandit_881_5216843 AID="AID_881" Seed="5216843" Full_Path="AID_881.csv"
+VARS bandit_unaware_881_5216843 AID="AID_881" Seed="5216843" Full_Path="AID_881.csv"
+VARS plot_881_5216843 AID="AID_881" Seed="5216843" Full_Path="AID_881.csv"
+VARS bandit_881_6199861 AID="AID_881" Seed="6199861" Full_Path="AID_881.csv"
+VARS bandit_unaware_881_6199861 AID="AID_881" Seed="6199861" Full_Path="AID_881.csv"
+VARS plot_881_6199861 AID="AID_881" Seed="6199861" Full_Path="AID_881.csv"
+VARS bandit_881_7034324 AID="AID_881" Seed="7034324" Full_Path="AID_881.csv"
+VARS bandit_unaware_881_7034324 AID="AID_881" Seed="7034324" Full_Path="AID_881.csv"
+VARS plot_881_7034324 AID="AID_881" Seed="7034324" Full_Path="AID_881.csv"
+VARS bandit_881_8290818 AID="AID_881" Seed="8290818" Full_Path="AID_881.csv"
+VARS bandit_unaware_881_8290818 AID="AID_881" Seed="8290818" Full_Path="AID_881.csv"
+VARS plot_881_8290818 AID="AID_881" Seed="8290818" Full_Path="AID_881.csv"
+VARS bandit_881_9601783 AID="AID_881" Seed="9601783" Full_Path="AID_881.csv"
+VARS bandit_unaware_881_9601783 AID="AID_881" Seed="9601783" Full_Path="AID_881.csv"
+VARS plot_881_9601783 AID="AID_881" Seed="9601783" Full_Path="AID_881.csv"
+VARS bandit_902_2089134 AID="AID_902" Seed="2089134" Full_Path="AID_902.csv"
+VARS bandit_unaware_902_2089134 AID="AID_902" Seed="2089134" Full_Path="AID_902.csv"
+VARS plot_902_2089134 AID="AID_902" Seed="2089134" Full_Path="AID_902.csv"
+VARS bandit_902_2369120 AID="AID_902" Seed="2369120" Full_Path="AID_902.csv"
+VARS bandit_unaware_902_2369120 AID="AID_902" Seed="2369120" Full_Path="AID_902.csv"
+VARS plot_902_2369120 AID="AID_902" Seed="2369120" Full_Path="AID_902.csv"
+VARS bandit_902_2795187 AID="AID_902" Seed="2795187" Full_Path="AID_902.csv"
+VARS bandit_unaware_902_2795187 AID="AID_902" Seed="2795187" Full_Path="AID_902.csv"
+VARS plot_902_2795187 AID="AID_902" Seed="2795187" Full_Path="AID_902.csv"
+VARS bandit_902_3692060 AID="AID_902" Seed="3692060" Full_Path="AID_902.csv"
+VARS bandit_unaware_902_3692060 AID="AID_902" Seed="3692060" Full_Path="AID_902.csv"
+VARS plot_902_3692060 AID="AID_902" Seed="3692060" Full_Path="AID_902.csv"
+VARS bandit_902_4764360 AID="AID_902" Seed="4764360" Full_Path="AID_902.csv"
+VARS bandit_unaware_902_4764360 AID="AID_902" Seed="4764360" Full_Path="AID_902.csv"
+VARS plot_902_4764360 AID="AID_902" Seed="4764360" Full_Path="AID_902.csv"
+VARS bandit_902_4814279 AID="AID_902" Seed="4814279" Full_Path="AID_902.csv"
+VARS bandit_unaware_902_4814279 AID="AID_902" Seed="4814279" Full_Path="AID_902.csv"
+VARS plot_902_4814279 AID="AID_902" Seed="4814279" Full_Path="AID_902.csv"
+VARS bandit_902_5087659 AID="AID_902" Seed="5087659" Full_Path="AID_902.csv"
+VARS bandit_unaware_902_5087659 AID="AID_902" Seed="5087659" Full_Path="AID_902.csv"
+VARS plot_902_5087659 AID="AID_902" Seed="5087659" Full_Path="AID_902.csv"
+VARS bandit_902_5216843 AID="AID_902" Seed="5216843" Full_Path="AID_902.csv"
+VARS bandit_unaware_902_5216843 AID="AID_902" Seed="5216843" Full_Path="AID_902.csv"
+VARS plot_902_5216843 AID="AID_902" Seed="5216843" Full_Path="AID_902.csv"
+VARS bandit_902_6199861 AID="AID_902" Seed="6199861" Full_Path="AID_902.csv"
+VARS bandit_unaware_902_6199861 AID="AID_902" Seed="6199861" Full_Path="AID_902.csv"
+VARS plot_902_6199861 AID="AID_902" Seed="6199861" Full_Path="AID_902.csv"
+VARS bandit_902_7034324 AID="AID_902" Seed="7034324" Full_Path="AID_902.csv"
+VARS bandit_unaware_902_7034324 AID="AID_902" Seed="7034324" Full_Path="AID_902.csv"
+VARS plot_902_7034324 AID="AID_902" Seed="7034324" Full_Path="AID_902.csv"
+VARS bandit_902_8290818 AID="AID_902" Seed="8290818" Full_Path="AID_902.csv"
+VARS bandit_unaware_902_8290818 AID="AID_902" Seed="8290818" Full_Path="AID_902.csv"
+VARS plot_902_8290818 AID="AID_902" Seed="8290818" Full_Path="AID_902.csv"
+VARS bandit_902_9601783 AID="AID_902" Seed="9601783" Full_Path="AID_902.csv"
+VARS bandit_unaware_902_9601783 AID="AID_902" Seed="9601783" Full_Path="AID_902.csv"
+VARS plot_902_9601783 AID="AID_902" Seed="9601783" Full_Path="AID_902.csv"
+
+PARENT bandit_1454_2089134 bandit_unaware_1454_2089134 CHILD plot_1454_2089134
+PARENT bandit_1454_2369120 bandit_unaware_1454_2369120 CHILD plot_1454_2369120
+PARENT bandit_1454_2795187 bandit_unaware_1454_2795187 CHILD plot_1454_2795187
+PARENT bandit_1454_3692060 bandit_unaware_1454_3692060 CHILD plot_1454_3692060
+PARENT bandit_1454_4764360 bandit_unaware_1454_4764360 CHILD plot_1454_4764360
+PARENT bandit_1454_4814279 bandit_unaware_1454_4814279 CHILD plot_1454_4814279
+PARENT bandit_1454_5087659 bandit_unaware_1454_5087659 CHILD plot_1454_5087659
+PARENT bandit_1454_5216843 bandit_unaware_1454_5216843 CHILD plot_1454_5216843
+PARENT bandit_1454_6199861 bandit_unaware_1454_6199861 CHILD plot_1454_6199861
+PARENT bandit_1454_7034324 bandit_unaware_1454_7034324 CHILD plot_1454_7034324
+PARENT bandit_1454_8290818 bandit_unaware_1454_8290818 CHILD plot_1454_8290818
+PARENT bandit_1454_9601783 bandit_unaware_1454_9601783 CHILD plot_1454_9601783
+PARENT bandit_1645851_2089134 bandit_unaware_1645851_2089134 CHILD plot_1645851_2089134
+PARENT bandit_1645851_2369120 bandit_unaware_1645851_2369120 CHILD plot_1645851_2369120
+PARENT bandit_1645851_2795187 bandit_unaware_1645851_2795187 CHILD plot_1645851_2795187
+PARENT bandit_1645851_3692060 bandit_unaware_1645851_3692060 CHILD plot_1645851_3692060
+PARENT bandit_1645851_4764360 bandit_unaware_1645851_4764360 CHILD plot_1645851_4764360
+PARENT bandit_1645851_4814279 bandit_unaware_1645851_4814279 CHILD plot_1645851_4814279
+PARENT bandit_1645851_5087659 bandit_unaware_1645851_5087659 CHILD plot_1645851_5087659
+PARENT bandit_1645851_5216843 bandit_unaware_1645851_5216843 CHILD plot_1645851_5216843
+PARENT bandit_1645851_6199861 bandit_unaware_1645851_6199861 CHILD plot_1645851_6199861
+PARENT bandit_1645851_7034324 bandit_unaware_1645851_7034324 CHILD plot_1645851_7034324
+PARENT bandit_1645851_8290818 bandit_unaware_1645851_8290818 CHILD plot_1645851_8290818
+PARENT bandit_1645851_9601783 bandit_unaware_1645851_9601783 CHILD plot_1645851_9601783
+PARENT bandit_1671188_2089134 bandit_unaware_1671188_2089134 CHILD plot_1671188_2089134
+PARENT bandit_1671188_2369120 bandit_unaware_1671188_2369120 CHILD plot_1671188_2369120
+PARENT bandit_1671188_2795187 bandit_unaware_1671188_2795187 CHILD plot_1671188_2795187
+PARENT bandit_1671188_3692060 bandit_unaware_1671188_3692060 CHILD plot_1671188_3692060
+PARENT bandit_1671188_4764360 bandit_unaware_1671188_4764360 CHILD plot_1671188_4764360
+PARENT bandit_1671188_4814279 bandit_unaware_1671188_4814279 CHILD plot_1671188_4814279
+PARENT bandit_1671188_5087659 bandit_unaware_1671188_5087659 CHILD plot_1671188_5087659
+PARENT bandit_1671188_5216843 bandit_unaware_1671188_5216843 CHILD plot_1671188_5216843
+PARENT bandit_1671188_6199861 bandit_unaware_1671188_6199861 CHILD plot_1671188_6199861
+PARENT bandit_1671188_7034324 bandit_unaware_1671188_7034324 CHILD plot_1671188_7034324
+PARENT bandit_1671188_8290818 bandit_unaware_1671188_8290818 CHILD plot_1671188_8290818
+PARENT bandit_1671188_9601783 bandit_unaware_1671188_9601783 CHILD plot_1671188_9601783
+PARENT bandit_1671194_2089134 bandit_unaware_1671194_2089134 CHILD plot_1671194_2089134
+PARENT bandit_1671194_2369120 bandit_unaware_1671194_2369120 CHILD plot_1671194_2369120
+PARENT bandit_1671194_2795187 bandit_unaware_1671194_2795187 CHILD plot_1671194_2795187
+PARENT bandit_1671194_3692060 bandit_unaware_1671194_3692060 CHILD plot_1671194_3692060
+PARENT bandit_1671194_4764360 bandit_unaware_1671194_4764360 CHILD plot_1671194_4764360
+PARENT bandit_1671194_4814279 bandit_unaware_1671194_4814279 CHILD plot_1671194_4814279
+PARENT bandit_1671194_5087659 bandit_unaware_1671194_5087659 CHILD plot_1671194_5087659
+PARENT bandit_1671194_5216843 bandit_unaware_1671194_5216843 CHILD plot_1671194_5216843
+PARENT bandit_1671194_6199861 bandit_unaware_1671194_6199861 CHILD plot_1671194_6199861
+PARENT bandit_1671194_7034324 bandit_unaware_1671194_7034324 CHILD plot_1671194_7034324
+PARENT bandit_1671194_8290818 bandit_unaware_1671194_8290818 CHILD plot_1671194_8290818
+PARENT bandit_1671194_9601783 bandit_unaware_1671194_9601783 CHILD plot_1671194_9601783
+PARENT bandit_1745857_2089134 bandit_unaware_1745857_2089134 CHILD plot_1745857_2089134
+PARENT bandit_1745857_2369120 bandit_unaware_1745857_2369120 CHILD plot_1745857_2369120
+PARENT bandit_1745857_2795187 bandit_unaware_1745857_2795187 CHILD plot_1745857_2795187
+PARENT bandit_1745857_3692060 bandit_unaware_1745857_3692060 CHILD plot_1745857_3692060
+PARENT bandit_1745857_4764360 bandit_unaware_1745857_4764360 CHILD plot_1745857_4764360
+PARENT bandit_1745857_4814279 bandit_unaware_1745857_4814279 CHILD plot_1745857_4814279
+PARENT bandit_1745857_5087659 bandit_unaware_1745857_5087659 CHILD plot_1745857_5087659
+PARENT bandit_1745857_5216843 bandit_unaware_1745857_5216843 CHILD plot_1745857_5216843
+PARENT bandit_1745857_6199861 bandit_unaware_1745857_6199861 CHILD plot_1745857_6199861
+PARENT bandit_1745857_7034324 bandit_unaware_1745857_7034324 CHILD plot_1745857_7034324
+PARENT bandit_1745857_8290818 bandit_unaware_1745857_8290818 CHILD plot_1745857_8290818
+PARENT bandit_1745857_9601783 bandit_unaware_1745857_9601783 CHILD plot_1745857_9601783
+PARENT bandit_2417_2089134 bandit_unaware_2417_2089134 CHILD plot_2417_2089134
+PARENT bandit_2417_2369120 bandit_unaware_2417_2369120 CHILD plot_2417_2369120
+PARENT bandit_2417_2795187 bandit_unaware_2417_2795187 CHILD plot_2417_2795187
+PARENT bandit_2417_3692060 bandit_unaware_2417_3692060 CHILD plot_2417_3692060
+PARENT bandit_2417_4764360 bandit_unaware_2417_4764360 CHILD plot_2417_4764360
+PARENT bandit_2417_4814279 bandit_unaware_2417_4814279 CHILD plot_2417_4814279
+PARENT bandit_2417_5087659 bandit_unaware_2417_5087659 CHILD plot_2417_5087659
+PARENT bandit_2417_5216843 bandit_unaware_2417_5216843 CHILD plot_2417_5216843
+PARENT bandit_2417_6199861 bandit_unaware_2417_6199861 CHILD plot_2417_6199861
+PARENT bandit_2417_7034324 bandit_unaware_2417_7034324 CHILD plot_2417_7034324
+PARENT bandit_2417_8290818 bandit_unaware_2417_8290818 CHILD plot_2417_8290818
+PARENT bandit_2417_9601783 bandit_unaware_2417_9601783 CHILD plot_2417_9601783
+PARENT bandit_881_2089134 bandit_unaware_881_2089134 CHILD plot_881_2089134
+PARENT bandit_881_2369120 bandit_unaware_881_2369120 CHILD plot_881_2369120
+PARENT bandit_881_2795187 bandit_unaware_881_2795187 CHILD plot_881_2795187
+PARENT bandit_881_3692060 bandit_unaware_881_3692060 CHILD plot_881_3692060
+PARENT bandit_881_4764360 bandit_unaware_881_4764360 CHILD plot_881_4764360
+PARENT bandit_881_4814279 bandit_unaware_881_4814279 CHILD plot_881_4814279
+PARENT bandit_881_5087659 bandit_unaware_881_5087659 CHILD plot_881_5087659
+PARENT bandit_881_5216843 bandit_unaware_881_5216843 CHILD plot_881_5216843
+PARENT bandit_881_6199861 bandit_unaware_881_6199861 CHILD plot_881_6199861
+PARENT bandit_881_7034324 bandit_unaware_881_7034324 CHILD plot_881_7034324
+PARENT bandit_881_8290818 bandit_unaware_881_8290818 CHILD plot_881_8290818
+PARENT bandit_881_9601783 bandit_unaware_881_9601783 CHILD plot_881_9601783
+PARENT bandit_902_2089134 bandit_unaware_902_2089134 CHILD plot_902_2089134
+PARENT bandit_902_2369120 bandit_unaware_902_2369120 CHILD plot_902_2369120
+PARENT bandit_902_2795187 bandit_unaware_902_2795187 CHILD plot_902_2795187
+PARENT bandit_902_3692060 bandit_unaware_902_3692060 CHILD plot_902_3692060
+PARENT bandit_902_4764360 bandit_unaware_902_4764360 CHILD plot_902_4764360
+PARENT bandit_902_4814279 bandit_unaware_902_4814279 CHILD plot_902_4814279
+PARENT bandit_902_5087659 bandit_unaware_902_5087659 CHILD plot_902_5087659
+PARENT bandit_902_5216843 bandit_unaware_902_5216843 CHILD plot_902_5216843
+PARENT bandit_902_6199861 bandit_unaware_902_6199861 CHILD plot_902_6199861
+PARENT bandit_902_7034324 bandit_unaware_902_7034324 CHILD plot_902_7034324
+PARENT bandit_902_8290818 bandit_unaware_902_8290818 CHILD plot_902_8290818
+PARENT bandit_902_9601783 bandit_unaware_902_9601783 CHILD plot_902_9601783

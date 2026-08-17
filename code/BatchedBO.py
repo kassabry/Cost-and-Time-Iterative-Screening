@@ -9,6 +9,7 @@ import torch.nn as nn
 # import torch.nn.functional as F
 import random
 from sklearn.ensemble import RandomForestClassifier
+from chemprop_wrapper import ChempropObject
 from typing import Optional, Tuple, List
 from rdkit import Chem, DataStructs
 from rdkit.Chem import AllChem
@@ -34,7 +35,7 @@ class BatchedBayesianOptimizer:
                  diversity_column: str = 'Diversity',
                  acquisition_func: str = 'ucb',
                  fingerprint_length: int = 1024,
-                 pruning : bool = True,
+                 pruning : bool = False,
                  pruning_amount : int = 10000,
                  oversampling_method : str = 'bayesian',
                  oversampling_amount : int = 250,
@@ -43,7 +44,9 @@ class BatchedBayesianOptimizer:
                  device: str = 'cpu',
                  refit_interval: int = 1,
                  random_state: Optional[int] = None,
-                 chunk_size: int = 1000):  # chunk size for GP
+                 chunk_size: int = 1000,
+                 comparison_chunk_size: int = 5000,
+                 activity_predictor: str = 'forest'): 
         
         # Use reference instead of copy to save memory
         self.candidate_df = candidate_df 
@@ -55,6 +58,7 @@ class BatchedBayesianOptimizer:
         self.fingerprint_length = fingerprint_length
         self.mol_index_column = 'Observed_Index'
         self.chunk_size = chunk_size 
+        self.comparison_chunk_size = comparison_chunk_size
         
         self.training_data = training_data
         self.initialization_data = initialization_data
@@ -72,12 +76,20 @@ class BatchedBayesianOptimizer:
         self.iterations_since_fit = 0
         self.random_state = random_state
         self.rng = np.random.RandomState(random_state)
-        
-        self.rf = RandomForestClassifier(n_estimators=8000, max_features='log2', min_samples_leaf=1, class_weight='balanced', n_jobs=-1)
-        self.intitalize_nn()
+        self.activity_predictor = activity_predictor
+
+        if(self.activity_predictor == 'forest'):
+            self.rf = RandomForestClassifier(n_estimators=8000, max_features='log2', min_samples_leaf=1, class_weight='balanced', n_jobs=-1)
+            self.chemprop_model = None
+
+        elif(self.activity_predictor == 'chemprop'):
+            self.chemprop_model = ChempropObject(smiles_column=smiles_column,
+                                    target_column=true_column,
+                                    random_seed=random_state)
+            self.rf = None
 
         self.fpgen = AllChem.GetRDKitFPGenerator(fpSize=fingerprint_length)
-        
+        self.intitalize_nn()
         # Initialize tracking attributes
         self.observed_df = pd.DataFrame(columns=candidate_df.columns)
         self.iteration_observed_df = pd.DataFrame(columns=candidate_df.columns)
@@ -135,6 +147,53 @@ class BatchedBayesianOptimizer:
         fit_gpytorch_mll(mll)
         
         print(f"GP fitted with {len(X)} observations")
+
+    def _find_unobserved_chunked(self, candidate_X: np.ndarray) -> np.ndarray:
+        '''
+        Memory-efficient check for which candidates haven't been observed.
+        
+        Instead of creating a (n_candidates, n_observed, n_features) array,
+        processes in chunks to keep peak memory at (chunk_size, n_observed, n_features).
+        
+        Returns:
+            Boolean array of shape (n_candidates,) - True if candidate is new
+        '''
+        if len(self.observed_df) == 0:
+            return np.ones(len(candidate_X), dtype=bool)
+        
+        observed_X = self.observed_df[self.feature_columns].values
+        n_candidates = len(candidate_X)
+        is_new = np.ones(n_candidates, dtype=bool)
+        
+        # Process in chunks to avoid memory explosion
+        for start in range(0, n_candidates, self.comparison_chunk_size):
+            end = min(start + self.comparison_chunk_size, n_candidates)
+            chunk = candidate_X[start:end]
+            
+            # This creates array of shape (chunk_size, n_observed, n_features)
+            # Instead of (n_candidates, n_observed, n_features)
+            matches = np.all(chunk[:, None, :] == observed_X[None, :, :], axis=2)
+            is_new[start:end] = ~np.any(matches, axis=1)
+            
+            # Progress indicator for large datasets
+            if n_candidates > 50000 and start > 0 and (start // self.comparison_chunk_size) % 20 == 0:
+                print(f"    Deduplication progress: {end}/{n_candidates}")
+        
+        return is_new
+    
+    def _find_unobserved_hash(self, candidate_X: np.ndarray) -> np.ndarray:
+        if len(self.observed_df) == 0:
+            return np.ones(len(candidate_X), dtype=bool)
+        
+        # Force consistent dtype
+        observed_X = self.observed_df[self.feature_columns].values.astype(candidate_X.dtype)
+        observed_hashes = {row.tobytes() for row in observed_X}
+        
+        is_new = np.array([
+            row.tobytes() not in observed_hashes 
+            for row in candidate_X
+        ])
+        return is_new
     
     def get_posterior_stats_chunked(self, X: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
         '''
@@ -244,6 +303,38 @@ class BatchedBayesianOptimizer:
         '''Initialize the Optimizer with Data.'''
         self.observed_df = self.initialization_data.copy()
 
+    def predict_probability(self, dataframe = None, row = None):
+        '''Runs the predict probability based on activity predictor'''
+        if(row != None):
+            if(self.activity_predictor == 'forest'):
+                try:
+                    return self.rf.predict_proba(row[self.feature_columns].values.reshape(1, -1))[0][1]
+                except:
+                    print('Random Forest did not see a postive value. The predictions may be inaccurate. ')
+                    return self.rf.predict_proba(row[self.feature_columns].values.reshape(1, -1))[0][0]
+
+            elif(self.activity_predictor == 'chemprop'):
+
+                return self.chemprop_model.predict_row(row)
+            
+        elif(dataframe != None):
+
+            if(self.activity_predictor == 'forest'):
+                no_positives = False
+                try:
+                    rf_predictions = self.rf.predict_proba(dataframe)[:, 1]
+                except:
+                    no_positives = True
+                    rf_predictions = self.rf.predict_proba(dataframe)[:, 0]
+                if(no_positives):
+                    print('Random Forest has no positive training samples. ')
+
+                return rf_predictions
+            elif(self.activity_predictor == 'chemprop'):
+
+                return self.chemprop_model.predict(dataset=dataframe)
+
+
     def initialize_optimizer(self, initial_samples: int = 100):
         ''' Initialize the Optimizer '''
 
@@ -254,18 +345,31 @@ class BatchedBayesianOptimizer:
         
         for idx, row in self.observed_df.iterrows():
             
-            try:
-                pred = self.rf.predict_proba(row[self.feature_columns].values.reshape(1, -1))[0][1]
-            except:
-                print('Random Forest did not see a postive value. The predictions may be inaccurate. ')
-                pred = self.rf.predict_proba(row[self.feature_columns].values.reshape(1, -1))[0][0]
-
+            # try:
+            #     pred = self.rf.predict_proba(row[self.feature_columns].values.reshape(1, -1))[0][1]
+            # except:
+            #     print('Random Forest did not see a postive value. The predictions may be inaccurate. ')
+            #     pred = self.rf.predict_proba(row[self.feature_columns].values.reshape(1, -1))[0][0]
+            ## Predicts probability based on different activity predictors
+            pred = self.predict_probability(row=row)
             self.observed_df.at[idx, self.target_column] = pred
 
     def train_rf(self, X, Y):
         ''' Train the RF model to be used as the true objective function in prediction. '''
 
         self.rf.fit(X, Y)
+
+    def train_chemprop(self, train_set):
+        ''' Train the Chemprop model to be used in scoring '''
+        self.chemprop_model.train_model(train_set)
+    
+    def update_predictors(self):
+        '''Update the activity predictors'''
+        if(self.activity_predictor == 'forest'):
+            self.update_rf()
+
+        elif(self.activity_predictor == 'chemprop'):
+            self.chemprop_model.train_model(self.training_data)
 
     def update_rf(self):
         '''Update the Random Forest model.'''
@@ -359,15 +463,14 @@ class BatchedBayesianOptimizer:
             print(f'Prefiltering Candidates from {len(self.candidate_df)} to {self.pruning_to_keep}')
             selected_global = self.prefilter_candidates(n_keep=self.pruning_to_keep)
             #self.candidate_df = self.candidate_df.iloc[selected_global]
-            candidate_X = self.candidate_df.iloc[selected_global][self.feature_columns].values
+            candidate_X = self.candidate_df.iloc[selected_global][self.feature_columns].values.astype(np.float32)
         else:
-            candidate_X = self.candidate_df[self.feature_columns].values
+            candidate_X = self.candidate_df[self.feature_columns].values.astype(np.float32)
         
         means, stds = self.get_posterior_stats_chunked(candidate_X)
         
         # Exclude already observed points
-        observed_X = self.observed_df[self.feature_columns].values
-        is_new = ~np.any(np.all(candidate_X[:, None] == observed_X, axis=-1), axis=1)
+        is_new = self._find_unobserved_chunked(candidate_X)
         valid_indices = np.where(is_new)[0]
         
         if len(valid_indices) < n_suggestions:
@@ -408,22 +511,25 @@ class BatchedBayesianOptimizer:
         
         # Batch RF prediction instead of loop
         no_positives = False
-        print("Computing RF predictions...")
-        try:
-            rf_predictions = self.rf.predict_proba(candidate_X[final_indices])[:, 1]
-        except:
-            no_positives = True
-            rf_predictions = self.rf.predict_proba(candidate_X[final_indices])[:, 0]
+        print("Computing activity predictions...")
+        
+        predictions = self.predict_probability(dataframe=candidate_X[final_indices])
 
-        if(no_positives):
-            print('Random Forest has no positive training samples. ')
+        # if(self.activity_predictor == 'forest'):
+        #     try:
+        #         rf_predictions = self.rf.predict_proba(candidate_X[final_indices])[:, 1]
+        #     except:
+        #         no_positives = True
+        #         rf_predictions = self.rf.predict_proba(candidate_X[final_indices])[:, 0]
+        #     if(no_positives):
+        #         print('Random Forest has no positive training samples. ')
         
         # Calculate diversity for each suggestion
 
         diversities = np.array([self.calculate_diversity(candidate_X[idx]) for idx in final_indices])
         
         # Add comprehensive prediction info
-        suggestions['Predicted_Activity'] = rf_predictions
+        suggestions['Predicted_Activity'] = predictions
         suggestions['Utility_Score'] = means[final_indices]
         suggestions['Uncertainty'] = stds[final_indices]
         suggestions[self.diversity_column] = diversities
@@ -441,8 +547,8 @@ class BatchedBayesianOptimizer:
         self.pending_suggestions = suggestions.copy()
         
         print(f"Selected {len(suggestions)} molecules")
-        print(f"Mean predicted activity (RF): {rf_predictions.mean():.3f}")
-        print(f"Max predicted activity (RF): {rf_predictions.max():.3f}")
+        print(f"Mean predicted activity: {predictions.mean():.3f}")
+        print(f"Max predicted activity: {predictions.max():.3f}")
         print(f"Mean utility score (GP): {means[final_indices].mean():.3f}")
         print(f"Mean GP uncertainty: {stds[final_indices].mean():.3f}")
         print(f"Mean diversity: {diversities.mean():.3f}")
@@ -486,7 +592,8 @@ class BatchedBayesianOptimizer:
         self.pending_suggestions = pd.DataFrame(columns=self.candidate_df.columns)
         
         print(f"Total observations now: {len(self.observed_df)}")
-        self.update_rf()
+        #self.update_rf()
+        self.update_predictors()
 
         if(self.filtering == 'nn' and len(self.training_data) >= 20):
             self.train_neural_network(num_epochs=30)
@@ -506,12 +613,11 @@ class BatchedBayesianOptimizer:
         print(f"\n=== Pre-filtering candidates ===")
         start_time = time.time()
         
-        candidate_X = self.candidate_df[self.feature_columns].values
+        candidate_X = self.candidate_df[self.feature_columns].values.astype(np.float32)
         n_total = len(candidate_X)
         
         # Exclude already observed
-        observed_X = self.observed_df[self.feature_columns].values
-        is_new = ~np.any(np.all(candidate_X[:, None] == observed_X, axis=-1), axis=1)
+        is_new = self._find_unobserved_chunked(candidate_X)
         valid_indices = np.where(is_new)[0]
         
         print(f"Total candidates: {n_total}")
@@ -694,11 +800,14 @@ class BatchedBayesianOptimizer:
             'beta': self.beta,
             'random_state': self.random_state,
             'rf': self.rf,
+            'chemprop' : self.chemprop_model,
             'timers': self.timers,
             'observed_df': self.observed_df,
             'uncertainties': self.uncertainties,
             'model_state': self.model.state_dict() if self.model is not None else None,
             'chunk_size': self.chunk_size,
+            'comparison_chunk_size': self.comparison_chunk_size,
+            'activity_predictor' : self.activity_predictor,
         }
         dump(state, filepath, compress=compress)
     
@@ -721,13 +830,16 @@ class BatchedBayesianOptimizer:
             xi=state['xi'],
             beta=state.get('beta', 2.0),
             random_state=state['random_state'],
-            chunk_size=state.get('chunk_size', 1000)
+            chunk_size=state.get('chunk_size', 1000),
+            comparison_chunk_size=state.get('comparison_chunk_size', 5000),
+            activity_predictor=state.get('activity_predictor', 'forest')
         )
         
         optimizer.observed_df = state['observed_df']
         optimizer.uncertainties = state['uncertainties']
         optimizer.fpgen = AllChem.GetRDKitFPGenerator(fpSize=state['fingerprint_length'])
         optimizer.rf = state['rf']
+        optimizer.chemprop_model = state['chemprop_model']
         optimizer.timers = state['timers']
         
         # Restore model state if it exists

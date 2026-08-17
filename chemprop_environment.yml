@@ -1,0 +1,19 @@
+name: chemprop_env
+channels:
+  - conda-forge
+  - pytorch
+  - defaults
+dependencies:
+  - python
+  - numpy
+  - pandas
+  - scipy
+  - tqdm
+  - scikit-learn
+  - matplotlib
+  - optuna
+  - pip
+  - pytorch-cpu
+  - cpuonly
+  - pip:
+    - chemprop>=2.0.0

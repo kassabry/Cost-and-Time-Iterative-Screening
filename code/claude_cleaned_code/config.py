@@ -41,6 +41,7 @@ class PipelineConfig:
     target_column: str = 'Keck_Pria_AS_Retest'
     price_column: str = 'priceUsd'
     num_clusters: int = 100
+    clustering_method: str = 'kmeans'
     
     # Optimization parameters
     bo_points: int = 500
@@ -53,6 +54,7 @@ class PipelineConfig:
     budget_aware: bool = True
     plate_size: int = 80
     fixed_cost: int = 250
+    iteration_cost_type: str = 'varied' ## Options: ['varied', 'uniform', 'total']
     
     # Stage 2 selection
     stage2: str = 'bandit'
@@ -60,6 +62,9 @@ class PipelineConfig:
     # Pruning parameters
     pruning: bool = False
     pruning_amount: int = 10000
+
+    # Predictor parameters
+    activity_predictor: str = 'forest'
     
     # Diversity simulation
     #assay_type: str = 'FP'
@@ -142,6 +147,7 @@ def parse_arguments() -> PipelineConfig:
     parser.add_argument('--fp_length', default=1024, type=int)
     parser.add_argument('--smiles_column', default='SMILES')
     parser.add_argument('--num_clusters', default=100, type=int)
+    parser.add_argument('--clustering_method', default='kmeans', type='str')
     
     # Optional arguments - optimization
     parser.add_argument('--bo_points', default=500, type=int)
@@ -153,7 +159,11 @@ def parse_arguments() -> PipelineConfig:
     parser.add_argument('--budget_aware', default='True')
     parser.add_argument('--plate_size', default=80, type=int)
     parser.add_argument('--fixed_cost', default=250, type=int)
+    parser.add_argument('--iteration_cost_type', default='varied', type=str)
     
+    # Optional arguments - predictor
+    parser.add_argument('--activity_predictor', default='forest', type=str)
+
     # Optional arguments - pruning
     parser.add_argument('--pruning', default='False')
     parser.add_argument('--pruning_amount', default=10000, type=int)
@@ -196,6 +206,7 @@ def parse_arguments() -> PipelineConfig:
         smiles_column=args.smiles_column,
         target_column=args.target_column,
         num_clusters=args.num_clusters,
+        clustering_method=args.clustering_method, 
         bo_points=args.bo_points,
         oversample=args.oversample,
         random_oversample=args.random_oversample,
@@ -204,9 +215,11 @@ def parse_arguments() -> PipelineConfig:
         budget_aware=str_to_bool(args.budget_aware),
         plate_size=args.plate_size,
         fixed_cost=args.fixed_cost,
+        iteration_cost_type=args.iteration_cost_type,
         stage2=args.stage2,
         pruning=str_to_bool(args.pruning),
         pruning_amount=args.pruning_amount,
+        activity_predictor=args.activity_predictor,
         end_iteration=args.end_iteration,
         job_id=args.job_id,
         process_id=args.process_id

@@ -1,0 +1,27 @@
+container_image = ddocker://rykassab/discretebo:updatedenv
+universe = container
+
+executable = submit_bt_clustering.sh
+arguments = $(Cluster) $(Process) $(AID)
+
+batch_name = bt_clustering
+
+priority = 50
+
+output = logs/$(AID)/bt_cluster_out.out
+error = logs/$(AID)/bt_cluster_error.err
+log = logs/$(AID)/bt_cluster_log.log
+
+requirements = (OpSysMajorVer == 8 || OpSysMajorVer == 9) 
+
+should_transfer_files = YES
+when_to_transfer_output = ON_EXIT_OR_EVICT
+transfer_input_files =  data/$(AID).csv, data/FDA_$(AID).csv, code/bt_cluster_aids.py
+
+request_cpus = 1
+request_memory = 75 GB
+request_disk = 50 GB
+
+retry_request_memory = 175GB
+
+queue AID from aids.txt

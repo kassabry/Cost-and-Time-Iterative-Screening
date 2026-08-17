@@ -13,9 +13,17 @@ import shutil
 import math
 import time
 
-def get_iteration_cost(iteration):
+def get_iteration_cost(iteration, cost_type='varied'):
     '''Calculate the cost of an iteration based on different tiers so earlier iterations get less money'''
-    tier_costs = [2000, 5000, 10000, 20000, 50000] 
+    ## For uniform costs
+    if(cost_type == 'uniform'):
+        tier_costs = [5000] 
+    ## For tiered costs
+    elif(cost_type == 'varied'):
+        tier_costs = [2000, 5000, 10000, 20000, 50000] 
+    ## For costs that are the entire budget
+    elif(cost_type == 'total'):
+        tier_costs = [100000]
     step = 5
     tier = iteration // step
     return tier_costs[tier] if tier < len(tier_costs) else tier_costs[-1] 

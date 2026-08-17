@@ -1,0 +1,49 @@
+#! /bin/bash
+cluster_id=$1
+process_id=$2
+seed=$3
+aid=$4
+full_aid=$5
+
+# Extract checkpoint directory
+if [ -f checkpoints_${aid}_${seed}_${process_id}_bandit.tar.gz ]; then
+    tar -xzf checkpoints_${aid}_${seed}_${process_id}_bandit.tar.gz
+
+else
+    mkdir checkpoints_${aid}_${seed}_${process_id}_bandit/
+    #tar -czf checkpoints_$cluster_id_$process_id.tar.gz checkpoints_$cluster_id_$process_id
+fi
+
+if [ -f ${aid}_${seed}_${process_id}_bandit.tar.gz ]; then
+    tar -xzf ${aid}_${seed}_${process_id}_bandit.tar.gz
+fi
+
+mkdir -p ${aid}_${seed}_${process_id}_bandit/
+
+
+python  run_pipeline.py --mode full --filename ${full_aid} --output_directory ${aid}_${seed}_${process_id} \
+                        --training_data FDA_${full_aid} --num_samples 1.0 --num_pos_samples 1.0 \
+                        --seed ${seed} --budget 100000 --bo_points 250 --target_column PUBCHEM_ACTIVITY_OUTCOME --stage2 bandit \
+                        --checkpoint_dir checkpoints_${aid}_${seed}_${process_id}_bandit/ --smiles_column PUBCHEM_EXT_DATASOURCE_SMILES --activity_predictor forest \
+                        --iteration_cost_type uniform
+
+python_exit_code="$?"
+
+if [[ "$python_exit_code" == "85" ]]; then 
+    echo "Checkpointing successfully"
+    tar -cvzf checkpoints_${aid}_${seed}_${process_id}_bandit.tar.gz checkpoints_${aid}_${seed}_${process_id}_bandit/
+    #tar -czvf ${aid}_${seed}_${process_id}_bandit.tar.gz ${aid}_${seed}_${process_id}_bandit/
+    exit 85
+elif [[ "$python_exit_code" == "1" ]]; then
+    echo "Encountered unexpected error"
+    #tar -cvzf checkpoints_${aid}_${seed}_${process_id}_bandit.tar.gz checkpoints_${aid}_${seed}_${process_id}_bandit/
+    #tar -czvf ${aid}_${seed}_${process_id}_bandit.tar.gz ${aid}_${seed}_${process_id}_bandit/
+    exit 1
+else
+    echo "Finished executing successfully"
+    #rm checkpoints_${aid}_${seed}_${process_id}_bandit.tar.gz
+    #tar -cvzf checkpoints_${aid}_${seed}_${process_id}_bandit.tar.gz checkpoints_${aid}_${seed}_${process_id}_bandit/
+    tar -czvf ${aid}_${seed}_${process_id}_bandit.tar.gz ${aid}_${seed}_${process_id}_bandit/
+    exit 0
+fi
+

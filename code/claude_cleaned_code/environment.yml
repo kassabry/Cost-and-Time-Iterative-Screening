@@ -1,0 +1,17 @@
+name: discretebo
+channels:
+  - defaults
+dependencies:
+  - python=3.11
+  - typing
+  - scipy
+  - pandas
+  - tqdm
+  - botorch
+  - matplotlib
+  - joblib
+  - numpy
+  - pytorch
+  - pip
+  - scikit-learn
+prefix: C:\Users\ryank\miniconda3\envs\discretebo
