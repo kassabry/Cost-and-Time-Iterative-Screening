@@ -35,6 +35,22 @@ warnings.simplefilter(action='ignore', category=DtypeWarning)
 
 MIN_SEED_FRACTION = 0.8
 
+AID_LABELS = {
+    'AID_2417':    'AID 2417 - polypyrimidine tract-binding protein',
+    'AID_881':     'AID 881 - lipoxygenase ALOX15B',
+    'AID_902':     'AID 902 - tumor antigen p53',
+    'AID_1645851': 'AID 1645851 - IP6K1',
+    'AID_1454':    'AID 1454 - MAPK1',
+    'AID_1671188': 'AID 1671188 - GPT2',
+    'AID_1671194': 'AID 1671194 - SNCA',
+    'AID_1745857': 'AID 1745857 - D1Y31_gp1',
+}
+
+def aid_label(aid):
+    """Display title for an assay; falls back to the raw id for any AID not in the dict."""
+    return AID_LABELS.get(aid, aid)
+
+
 def plot_multi_values_line_sample(value_dict, mean_bars, error_bars, output_file, aid_list, x_label, y_label, aid_rename=None, title=None, graph_type='max', legend_loc='bottom'):
     markers = ['o', 'x', 's', 'P', '*', 'D', 'v', '.', '2', 'p', 'h', '8']
     colors = mpl.colormaps['tab10'].colors
@@ -63,8 +79,8 @@ def plot_multi_values_line_sample(value_dict, mean_bars, error_bars, output_file
             for i, name in enumerate(names):
                 try:
                     vals = value_dict[AID][name]
-                    x = x_base[:len(vals)] + (i - (n_series - 1) / 2) * width
-                    ax[aid_no][row_no].plot(x, vals, marker=markers[i], color=colors[i], label=name)
+                    x = x_base[:len(vals)]# + (i - (n_series - 1) / 2) * width
+                    ax[aid_no][row_no].plot(x, vals, marker=markers[i], color=colors[i], label=name, linewidth=4)
                     mask = ~np.isnan(mean_bars[AID][name])
                 except:
                     continue
@@ -74,7 +90,7 @@ def plot_multi_values_line_sample(value_dict, mean_bars, error_bars, output_file
                 try:
                     vals = mean_bars[AID][name]
                     x = x_base[:len(vals)]# + (i - (n_series - 1) / 2) * width
-                    ax[aid_no][row_no].plot(x, vals, marker=markers[i], color=colors[i], label=name, linewidth=5)
+                    ax[aid_no][row_no].plot(x, vals, marker=markers[i], color=colors[i], label=name, linewidth=4)
                     mask = ~np.isnan(mean_bars[AID][name])
                     ax[aid_no][row_no].errorbar(
                         x[:len(mean_bars[AID][name][mask])],
@@ -87,9 +103,9 @@ def plot_multi_values_line_sample(value_dict, mean_bars, error_bars, output_file
                     continue
 
         if(aid_rename is not None):
-            ax[aid_no][row_no].set_title(aid_rename[AID], fontsize=28)
+            ax[aid_no][row_no].set_title(aid_label(AID), fontsize=28)
         else:
-            ax[aid_no][row_no].set_title(AID, fontsize=27)
+            ax[aid_no][row_no].set_title(aid_label(AID), fontsize=27)
         ax[aid_no][row_no].tick_params(axis='both', which='major', labelsize=24)
 
         # Only label border subplots
@@ -187,7 +203,7 @@ def plot_multi_values_line(value_dict, mean_bars, error_bars, output_file, index
                 except:
                     continue
 
-        ax[aid_no][row_no].set_title(AID, fontsize=24)
+        ax[aid_no][row_no].set_title(aid_label(AID), fontsize=24)
         ax[aid_no][row_no].tick_params(axis='both', which='major', labelsize=20)
 
         # Only label border subplots
@@ -334,7 +350,7 @@ def plot_values_with_error_all(value_dict, mean_bars, error_bars, output_file, x
                 except:
                     continue
 
-        ax[aid_no][row_no].set_title(AID, fontsize=18)
+        ax[aid_no][row_no].set_title(aid_label(AID), fontsize=18)
         ax[aid_no][row_no].tick_params(axis='both', which='major', labelsize=13)
 
         # Only label border subplots
@@ -1211,6 +1227,9 @@ if __name__ == '__main__':
     time_per_iter_max_outfile = f'{directory_path}/summary/time/max_time_per_iteration.png'
     ## Max
     plot_multi_values_line(time_per_iter_max, mean_bars, error_bars, time_per_iter_max_outfile, index_iterations, 'Iteration', 'Time (Days)', title=time_per_iter_max_title, graph_type='max')
+    time_per_iter_max_outfile_sample = f'{directory_path}/summary/time/sampled_max_time_per_iteration.png'
+    plot_multi_values_line_sample(time_per_iter_max, mean_bars, error_bars, time_per_iter_max_outfile_sample, sampled_aid_list, 'Iteration', 'Time (Days)', title=time_per_iter_max_title, graph_type='max')
+
     ## Mean
     plot_multi_values_line(time_per_iter_mean, time_iter_mean_bars, error_bars, time_per_iter_mean_outfile, index_iterations, 'Iteration', 'Time (Days)', title=time_per_iter_mean_title, graph_type='mean')
     time_per_iter_mean_outfile_sample = f'{directory_path}/summary/time/sampled_mean_time_per_iteration.png'

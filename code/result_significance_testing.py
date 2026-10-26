@@ -1,3 +1,18 @@
+'''
+USAGE:
+
+Varied Budget:
+    python result_significance_testing.py --directory D:/Gitter_Lab/discrete_bo/updated_pipeline_runs/varied_costs/ --output_dir ../significance_testing/varied_costs/
+
+Total Budget:
+    python result_significance_testing.py --directory D:/Gitter_Lab/discrete_bo/updated_pipeline_runs/total_budget/ --output_dir ../significance_testing/total_budget/
+
+Uniform Budget:
+    python result_significance_testing.py --directory D:/Gitter_Lab/discrete_bo/updated_pipeline_runs/uniform_costs/ --output_dir ../significance_testing/uniform_costs/
+
+'''
+
+
 import pandas as pd
 import numpy as np
 import os
@@ -146,7 +161,7 @@ def get_values_of_results(directory, alien_directory):
 
     alien_method_name = 'ALIEN'
     for aid in os.listdir(alien_directory):
-        if(aid == 'tars'):
+        if('AID' not in aid):
             continue
         combined_path = os.path.join(alien_directory, aid)
         for aid_seed in os.listdir(combined_path):
@@ -358,10 +373,6 @@ def mixed_method_testing(dataframe):
 
     summary_df = pd.concat([fe, re_row])
     return summary_df
-
-### python result_significance_testing.py --directory D:/Gitter_Lab/discrete_bo/updated_pipeline_runs/varied_costs/ --output_dir ../significance_testing/varied_costs/
-### python result_significance_testing.py --directory D:/Gitter_Lab/discrete_bo/updated_pipeline_runs/total_budget/ --output_dir ../significance_testing/total_budget/
-### python result_significance_testing.py --directory D:/Gitter_Lab/discrete_bo/updated_pipeline_runs/uniform_costs/ --output_dir ../significance_testing/uniform_costs/
 
 if __name__ == '__main__':
 

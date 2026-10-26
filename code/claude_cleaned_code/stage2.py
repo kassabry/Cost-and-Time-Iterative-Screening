@@ -464,7 +464,7 @@ class Stage2Runner:
             'cost': bandit_results[self.config.price_column].sum()
         }
     
-    def _run_knapsack(self, iteration_budget: float) -> dict:
+    def _run_knapsack(self, iteration_budget: float, no_div=True) -> dict:
         """Run knapsack optimization."""
         print('Running Knapsack optimization...')
         knapsack_start = time.time()
@@ -481,6 +481,10 @@ class Stage2Runner:
         results_no_diversity = self.priced_bo_results.iloc[selected_no_div]
         results_no_diversity = self._filter_by_budget(results_no_diversity, iteration_budget)
         results_no_diversity = results_no_diversity[:self.config.plate_size]
+        # Update optimizer before adding water mols
+        if(no_div == True):
+            self.optimizer.update_with_selected_subset(selected_molecules=results_no_diversity)
+
         results_no_diversity = self._add_water_mols(results_no_diversity)
         
         # === Multi-objective knapsack with diversity ===
@@ -492,7 +496,8 @@ class Stage2Runner:
         results_with_diversity = results_with_diversity[:self.config.plate_size]
         
         # Update optimizer before adding water mols
-        self.optimizer.update_with_selected_subset(selected_molecules=results_with_diversity)
+        if(no_div == False):
+            self.optimizer.update_with_selected_subset(selected_molecules=results_with_diversity)
         
         # Update training data with selected molecules (for checkpoint persistence)
         self._update_training_data(results_with_diversity, update_optimizer=False)

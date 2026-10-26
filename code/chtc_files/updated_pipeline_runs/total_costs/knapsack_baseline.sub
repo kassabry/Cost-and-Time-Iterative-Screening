@@ -8,6 +8,8 @@ checkpoint_exit_code = 85
 transfer_checkpoint_files = checkpoints_$(AID)_$(Seed)_$(Process)_knapsack.tar.gz
 +is_resumable = true
 
+batch_name = total_knapsack
+
 priority = 25
 
 output = logs/$(AID)_$(Seed)/knapsack_$(Seed)_$(Cluster)_$(Process)_out.out
@@ -25,10 +27,10 @@ transfer_output_remaps = "$(AID)_$(Seed)_$(Process)_knapsack.tar.gz = /home/rkas
 
 
 request_cpus = 1
-request_memory = 50 GB
+request_memory = 25 GB
 request_disk = 50 GB
 
 retry_request_memory = 100GB
 
-queue
-# queue Seed, AID, Full_Path from ????.txta
+#queue
+queue Seed, AID, Full_Path from knapsack_vars.txt
