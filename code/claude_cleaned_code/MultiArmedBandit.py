@@ -17,7 +17,8 @@ class MultiArmedBandit:
                 batch_size=None, ## Defaults to None and will be the plate size
                 cluster_column: str = 'Cluster',
                 activity_column: str = 'Activity_Uncertainty', 
-                gamma: float = 0.5):
+                gamma: float = 0.5,
+                fp_length: int = None):
         ''' 
         Initialize the MultiArmedBandit:
 
@@ -32,13 +33,28 @@ class MultiArmedBandit:
         self.cluster_column = cluster_column
         self.activity_column = activity_column
         #self.total_clusters = clusters
-        self.num_chosen_clusters = len(np.unique(self.candidate_df[self.cluster_column]))
-        self.clusters_present = list(np.unique(self.candidate_df[self.cluster_column]))
-        self.total_clusters = max(self.clusters_present)
+        ## An exhausted pool is saved as an empty candidate_df, so load_model() must be able
+        ## to rebuild from it; max() on an empty list previously raised here. update_dataframe()
+        ## repopulates the pool immediately after a reload, so an empty start is safe.
+        if len(self.candidate_df) > 0:
+            self.num_chosen_clusters = len(np.unique(self.candidate_df[self.cluster_column]))
+            self.clusters_present = list(np.unique(self.candidate_df[self.cluster_column]))
+            self.total_clusters = max(self.clusters_present)
+        else:
+            self.num_chosen_clusters = 0
+            self.clusters_present = []
+            self.total_clusters = clusters if clusters else 0
         self.budget = budget
         self.seed = seed
         ## Encode this in the init
-        self.feature_columns = [f'pos_{i+1}' for i in range(1024)]
+        ## Was hardcoded to 1024, which raised KeyError on any run with --fp_length != 1024.
+        ## Prefer the explicit fp_length, else infer from the candidate columns present.
+        if fp_length is not None:
+            self.feature_columns = [f'pos_{i+1}' for i in range(fp_length)]
+        else:
+            present = [c for c in self.candidate_df.columns if c.startswith('pos_')]
+            self.feature_columns = (sorted(present, key=lambda c: int(c.split('_')[1]))
+                                    if present else [f'pos_{i+1}' for i in range(1024)])
 
         self.plate_size = plate_size
         self.batch_draw = batch_draw ### Modify to be in the class init

@@ -11,6 +11,16 @@ The pipeline can be run:
 - End-to-end in a single execution
 - Stage-by-stage with checkpointing
 - Resumed from any checkpoint
+
+
+python run_pipeline.py --mode full --filename AID_1671188.csv ^
+  --training_data FDA_AID_1671188.csv ^
+  --output_directory output/ --checkpoint_dir checkpoints/ ^
+  --budget 10000 --bo_points 250 --target_column PUBCHEM_ACTIVITY_OUTCOME ^
+  --smiles_column PUBCHEM_EXT_DATASOURCE_SMILES --stage2 knapsack ^
+  --api_callback --api_key API-KEY
+
+
 """
 
 import os
@@ -242,6 +252,14 @@ class PipelineRunner:
                 bo_results = stage1_result['bo_results']
                 random_results = stage1_result['random_results']
                 priced_bo, priced_random = api_callback(bo_results, random_results)
+
+                # With --api_missing drop, nothing may remain purchasable. Stop here:
+                # handing an empty frame to Stage 2 crashes deep inside the selectors
+                # (e.g. MultiArmedBandit.__init__ -> max() on an empty cluster list).
+                if priced_bo is None or priced_bo[self.config.price_column].notna().sum() == 0:
+                    print('No molecules could be priced by the API this iteration - '
+                          'stopping (candidate pool exhausted or all lookups failed).')
+                    break
             else:
                 # Use existing prices
                 priced_bo = stage1_result['bo_results']
@@ -346,6 +364,40 @@ class PipelineRunner:
         os.rmdir(self.checkpoint_dir) 
 
 
+def build_api_callback(args, config: PipelineConfig):
+    """
+    Build the Stage1 -> Stage2 pricing callback from CLI args, or return None.
+
+    The key is never read from a default: it comes from --api_key or, if that is
+    not given, the CHEMSPACE_API_KEY environment variable. That keeps the same
+    contract as api_wrapper.sh, where the key is a required argument.
+    """
+    if not args.api_callback:
+        return None
+
+    from api_pricing import make_chemspace_callback
+
+    api_key = args.api_key or os.environ.get('CHEMSPACE_API_KEY')
+    if not api_key:
+        raise ValueError('--api_callback requires --api_key or the CHEMSPACE_API_KEY '
+                         'environment variable (the key is never hardcoded)')
+
+    return make_chemspace_callback(
+        api_key=api_key,
+        checkpoint_dir=config.checkpoint_dir,
+        smiles_column=config.smiles_column,
+        price_column=config.price_column,
+        pack_mg=args.api_pack_mg,
+        prefer_in_stock=args.api_prefer_in_stock,
+        missing=args.api_missing,
+        categories=tuple(c.strip() for c in args.api_categories.split(',') if c.strip()),
+        price_random=args.api_price_random,
+        api_code_dir=args.api_code_dir,
+        diversity_cost=config.diversity_simulation_cost,
+        sleep=args.api_sleep,
+    )
+
+
 def run_pipeline_full(config: PipelineConfig, api_callback=None) -> dict:
     """
     Convenience function to run the complete pipeline.
@@ -409,6 +461,27 @@ def run_pipeline_staged():
     parser.add_argument('--pruning', default='False')
     parser.add_argument('--pruning_amount', default=15000, type=int)
     parser.add_argument('--activity_predictor', required=False, choices=['forest', 'chemprop'], default='forest')
+
+    # API pricing between Stage 1 and Stage 2
+    parser.add_argument('--api_callback', action='store_true',
+                        help='Query the Chemspace API for live prices between Stage 1 and Stage 2')
+    parser.add_argument('--api_key', required=False, default=None,
+                        help='Chemspace API key (or set CHEMSPACE_API_KEY); required with --api_callback')
+    parser.add_argument('--api_pack_mg', required=False, default=None, type=float,
+                        help='Pack size in mg to price. Default: each molecule\'s smallest available pack')
+    parser.add_argument('--api_prefer_in_stock', action='store_true',
+                        help='Prefer in-stock (CSSS) offers over make-on-demand when both exist')
+    parser.add_argument('--api_missing', default='drop', choices=['drop', 'keep'],
+                        help="Molecules the API cannot price: 'drop' (NaN, excluded by Stage 2) or 'keep' dataset price")
+    parser.add_argument('--api_categories', default='CSSS,CSMS',
+                        help='Chemspace categories to accept (default CSSS,CSMS)')
+    parser.add_argument('--api_price_random', action='store_true',
+                        help='Also price the random baseline set (doubles API calls per iteration)')
+    parser.add_argument('--api_code_dir', default=None,
+                        help='Directory holding chemspace_api.py (default ../api_code)')
+    parser.add_argument('--api_sleep', required=False, default=None, type=float,
+                        help='Seconds between API requests (default 1.5 = 40 req/min, the '
+                             'documented Chemspace limit). Lower only if your key allows more.')
     
     # Stage 2 specific
     parser.add_argument('--priced_bo', required=False, help='Path to priced BO results')
@@ -493,6 +566,15 @@ def run_pipeline_staged():
             # Load priced data if provided, otherwise use stage1 output
             priced_bo = pd.read_csv(args.priced_bo) if args.priced_bo else stage1_result['bo_results']
             priced_random = pd.read_csv(args.priced_random) if args.priced_random else stage1_result['random_results']
+
+            # --api_callback prices the Stage 1 output before Stage 2 sees it
+            api_callback = build_api_callback(args, stage1_runner.config)
+            if api_callback is not None:
+                priced_bo, priced_random = api_callback(priced_bo, priced_random)
+                price_col = stage1_runner.config.price_column
+                if priced_bo is None or priced_bo[price_col].notna().sum() == 0:
+                    print('No molecules could be priced by the API - stopping this iteration.')
+                    sys.exit(0)
             
             stage2_result = run_stage2(args.checkpoint_dir, priced_bo, priced_random)
             print(f"\n=== Iteration Complete ===")
@@ -538,7 +620,8 @@ def run_pipeline_staged():
         else:
             config = PipelineConfig.load(os.path.join(args.checkpoint_dir, 'config.json'))
         
-        result = run_pipeline_full(config)
+        api_callback = build_api_callback(args, config)
+        result = run_pipeline_full(config, api_callback=api_callback)
         print(f"\n=== Pipeline Complete ===")
         print(f"Iterations: {result.get('iterations')}")
         print(f"Total cost: {result.get('total_cost', 0):.2f}")

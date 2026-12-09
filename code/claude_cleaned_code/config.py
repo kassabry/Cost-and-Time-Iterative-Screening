@@ -147,7 +147,7 @@ def parse_arguments() -> PipelineConfig:
     parser.add_argument('--fp_length', default=1024, type=int)
     parser.add_argument('--smiles_column', default='SMILES')
     parser.add_argument('--num_clusters', default=100, type=int)
-    parser.add_argument('--clustering_method', default='kmeans', type='str')
+    parser.add_argument('--clustering_method', default='kmeans', type=str)
     
     # Optional arguments - optimization
     parser.add_argument('--bo_points', default=500, type=int)

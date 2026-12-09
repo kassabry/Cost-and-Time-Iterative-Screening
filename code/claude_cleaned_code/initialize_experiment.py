@@ -429,7 +429,8 @@ class ExperimentInitializer:
             plate_size=self.config.plate_size,
             seed=self.config.seed,
             cluster_column='Cluster',
-            activity_column='Activity_Uncertainty'
+            activity_column='Activity_Uncertainty',
+            fp_length=self.config.fp_length
         )
     
     def _save_checkpoints(self):
