@@ -1,2 +1,0 @@
-number,value,datetime_start,datetime_complete,duration,params_batch_size,params_d_h,params_depth,params_dropout,params_ffn_hidden,params_ffn_layers,params_init_lr,params_max_epochs,params_max_lr,params_warmup_epochs,user_attrs_apr_score,user_attrs_peak_memory_mb,user_attrs_time_elapsed_seconds,state
-0,0.1301581518672466,2026-02-23 11:43:10.494404,2026-02-23 11:45:19.828581,0 days 00:02:09.334177,64,300,3,0.21315640323186547,1000,4,0.0015347755332089945,50,0.0011444056498290062,1,0.1301581518672466,2117.6144104003906,129.1397816000972,COMPLETE
