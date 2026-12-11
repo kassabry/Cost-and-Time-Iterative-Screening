@@ -1,6 +1,5 @@
 # Cost and Time Iterative Learning Chemical Screening
 
-[Brief project description: what this project does, its purpose, and main goals]
 
 ## Table of Contents
 - [Project Overview](#project-overview)
@@ -12,16 +11,20 @@
 
 ## Project Overview
 
-[Describe the overall purpose of this pipeline, the problem it solves, and any relevant background]
+The objective of this project is to develop a machine learning framework that can propose a full high-throughput screening (HTS) campaign at each iteration using real-time pricing data. Within the field of active learning for small molecule drug discovery, there has been a gap in methods regarding the realistic costs associated with conducting a HTS. 
 
+Our method works by using a two-stage architecture to search over a designated chemical latent space, obtain real-time pricing information from Chemspace, and select a final set using a secondary filtering stage method. We use a two-stage architecture for our framework due to the rate-limited chemical vendor APIs and the lengthy time necessary to obtain pricing information for a large amount of chemicals.
+
+![Pipeline Overview](figures/Figure_2.png "Figure 2: Pipeline Overview")
 ---
 
 ## Installation
 
-### Requirements
-- [List Python version and any system requirements]
+|### Requirements
+|- [List Python version and any system requirements]
 
 ### Setup
+For running the pipeline locally, I would recommend building and using the conda environment. Using the docker container is best for a submission-based server, like University of Wisconsin-Madison's Center for High Throughput Computing (CHTC). The reason for this is that the docker container will overwrite the base conda environment with the packages. 
 ```bash
 # Using conda
 conda env create -f environment.yml
@@ -31,27 +34,22 @@ pip install -r requirements.txt
 ```
 
 ### Docker
+If you want to build the image yourself and keep it locally:
 ```bash
 docker build -t discrete_bo .
+```
+Otherwise, you can pull the image here. 
+```bash
+docker pull rykassab:discrete_bo:env
 ```
 
 ---
 
 ## Usage
 
-### Running the Pipeline
+### Running Main Experiment
 
-#### Getting Pricing Information Before Running Experiment
-
-```bash
-./api_wrapper.sh --ck {CHEMSPACE API KEY} --file {SMILES TXT FILE} \
---ch {CHUNK NUMBER -- IF CHUNKING}
-```
-
-Run the Jupyter notebook used to combine the results and parse the pricing information 
-[FIGURE OUT WHAT THIS CODE IS AND ORGANIZE IT]
-
-#### Running Main Experiment
+For running the real-time price acquisition, a Chemspace API key is needed prior to running the pipeline. An API key can be acquired [here](https://chem-space.com/purchasing-saas/chemspace-api). 
 
 #### Running Experiment using Real-Time Price Acquistion
 ```python
@@ -72,10 +70,18 @@ python run_pipeline.py --mode full --filename DATA.csv \
   --smiles_column PUBCHEM_EXT_DATASOURCE_SMILES --stage2 STAGE2-METHOD
 ```
 
-There are a lot of additional arguments that can be used. These are the only required ones, but by release this should be config file with all the necessary arguments.
+#### Getting Pricing Information Before Running Experiment
+
+```bash
+./api_wrapper.sh --ck {CHEMSPACE API KEY} --file {SMILES TXT FILE} \
+--ch {CHUNK NUMBER -- IF CHUNKING}
+```
+
+Run the Jupyter notebook used to combine the results and parse the pricing information 
+[FIGURE OUT WHAT THIS CODE IS AND ORGANIZE IT]
 
 ### Submitting HTCondor Jobs
-Within the submission files, it is important to keep track of the output directories. There is a raw output directory and a general output directory. Due to the resource cost of the methods, all of the aggregation methods use the raw data, so make sure to specify that ouptut correctly. 
+Within the submission files, it is important to keep track of the output directories. There is a raw output directory and a general output directory. Due to the resource cost of the methods, all of the aggregation methods use the raw data, so make sure to specify that output correctly. 
 ```bash
 condor_submit_dag DAG_FILE.dag 
 ```
@@ -210,21 +216,22 @@ Get-ChildItem *.tar.gz | ForEach-Object {
 #### Running Aggregation Code
 The general aggregation code that will output the main summary and analysis files is:
 ```bash
-python aggregate_results.py --directory {PATH TO DIRECTORY} --target {TARGET COLUMN} --cluster_column {CLUSTER ASSIGNMENT COLUMN}
+python aggregate_results.py --directory {PATH TO DIRECTORY} \
+    --target {TARGET COLUMN} --cluster_column {CLUSTER ASSIGNMENT COLUMN}
 ```
 The alternative that also includes similarity calculations is:
 ```bash
-python aggregate_similarity_results.py --directory {PATH TO DIRECTORY} --target {TARGET COLUMN}
+python aggregate_similarity_results.py --directory {PATH TO DIRECTORY} \
+    --target {TARGET COLUMN}
 ```
 
 If running the oversampling experiment the aggregation code is:
 ```bash
-python aggregate_oversample.py --directory {PATH TO DIRECTORY} --target {TARGET COLUMN} --cluster_column {CLUSTER ASSIGNMENT COLUMN}
+python aggregate_oversample.py --directory {PATH TO DIRECTORY} \
+    --target {TARGET COLUMN} --cluster_column {CLUSTER ASSIGNMENT COLUMN}
 ```
 ---
 
-
----
 
 ## Directory Structure
 
@@ -263,14 +270,15 @@ python aggregate_oversample.py --directory {PATH TO DIRECTORY} --target {TARGET 
 #### Main Pipeline Scripts
 | File | Description |
 |------|-------------|
-| `main.py` | The main code file that is used to run the experiment |
+| `run_pipeline.py` | The main code file that is used to run the experiment |
+| `stage1.py` | Organizes all the code for Stage 1 of the framework |
+| `stage2.py` | Organizes all the code for Stage 2 of the framework |
+| `api_pricing.py` | Helper code file used for running the chemspace API within the main pipeline |
 | `start_node.py` | A code file used to initialize a starter node in the DAG, not used for anything other than that |
-| `config.json` | An example JSON config file that will be used to streamline the main.py features (not implemented yet) |
 
-#### Bayesian Optimization Modules
+#### Bayesian Optimization Module
 | File | Description |
 |------|-------------|
-| `BayesianOptimizer.py` | The initial Bayesian Optimizer code file used for the experiment - Uses sklearn instead of torch |
 | `BatchedBO.py` | The main Bayesian Optimizer module used in the experiment - Batches the selection and uses torch to speed up selection |
 
 #### Multi-Armed Bandit & Selection
@@ -278,7 +286,6 @@ python aggregate_oversample.py --directory {PATH TO DIRECTORY} --target {TARGET 
 |------|-------------|
 | `MultiArmedBandit.py` | The multi-armed bandit implementation used in this experiment |
 | `knapsack_utils.py` | Contains the different implementations of the knapsack algorithm - Generated by Claude code but fixed up to fit our needs |
-| `knapsack_limit_testing.py` | Code file used for the knapsack limit testing sub-experiment to test if the input amount affects the output |
 
 #### Model Wrappers & Utilities
 | File | Description |
@@ -311,12 +318,9 @@ python aggregate_oversample.py --directory {PATH TO DIRECTORY} --target {TARGET 
 | Directory | Description |
 |-----------|-------------|
 | `api_code/` | The necessary code files for running the APIs to get pricing information |
-| `archived_code/` | Initial attempt to clean up the main.py code into separate functional code sections |
-| `checkpoints/` | Chemprops checkpoint files used when running the activity predictor experiment |
-| `claude_cleaned_code/` | Claude's attempt to clean up main.py into distinct runnable sections - Works I think, I just need to understand it|
+| `pipeline_code/` | The code necessary for running the main experiment|
 | `chtc_files/` | Contains the HTCondor files that are necessary for each experiment, separated by experiment |
-| `lightning_logs/` | Logging outputs from the activity predictor experiment |
-| `old_code/` | All the code files that have become outdated or otherwise not needed |
+| `DAG_code/` | The code files only used in the setting of the full DAG |
 
 ---
 
@@ -378,7 +382,11 @@ Full bioassay datasets with pricing information included prior to splitting acro
 
 ## Authors
 
-- Ryan Kassab, Anthony Gitter, and Josiah Hanna
+- Ryan Kassab, Spencer S. Ericksen, Jeongyeol Kwon, Josiah Hanna, and Anthony Gitter
+
+## AI Usage
+
+Claude models: Opus 4.7, 4.8, and 5 were used at different stages to organize main code file, improve the code files for runtime and memory concerns, and write new code files for additional testing methods. Most of the initial code files were written by Ryan Kassab, with many improvements made using the different Claude models.
 
 ## License
 
