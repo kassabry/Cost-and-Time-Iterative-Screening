@@ -390,6 +390,3 @@ Full bioassay datasets with pricing information included prior to splitting acro
 
 Claude models: Opus 4.7, 4.8, and 5 were used at different stages to organize main code file, improve the code files for runtime and memory concerns, and write new code files for additional testing methods. Most of the initial code files were written by Ryan Kassab, with many improvements made using the different Claude models.
 
-## License
-
-[License information]
