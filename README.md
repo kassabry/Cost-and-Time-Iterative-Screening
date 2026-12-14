@@ -20,8 +20,10 @@ Our method works by using a two-stage architecture to search over a designated c
 
 ## Installation
 
-|### Requirements
-|- [List Python version and any system requirements]
+<!-- ### Requirements
+- Python 3.11
+- RDKit (installed through pip)
+- Pytorch -->
 
 ### Setup
 For running the pipeline locally, I would recommend building and using the conda environment. Using the docker container is best for a submission-based server, like University of Wisconsin-Madison's Center for High Throughput Computing (CHTC). The reason for this is that the docker container will overwrite the base conda environment with the packages. 

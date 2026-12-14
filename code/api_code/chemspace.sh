@@ -1,5 +1,19 @@
 #!/bin/bash
 
+
+## API categories:
+### CSSS - In-stock Compounds Screening
+### CSMS - Make-on-Demand Screening
+### CSSB - In-stock Building Blocks
+### CSCS - Custom Request
+### CSMB - Make-on-Demand Building Blocks
+
+## Running:
+##Example
+# ./chemspace.sh pria_data/combined_smiles.txt 
+# ./chemspace.sh your_text_file.txt output_file.json parsed_outfile.csv -- the 3rd/4th argument is optional 
+
+
 # Function to display usage
 usage() {
     echo "Usage: $0 [-k|--key] [-f|--file] [--o|-outfile]"
@@ -126,14 +140,6 @@ START_TIME=$(date +%s)
 total_lines=$(wc -l < "$FILENAME")
 current_line=0
 
-
-## API categories:
-### CSSS - In-stock Compounds Screening
-### CSMS - Make-on-Demand Screening
-### CSSB - In-stock Building Blocks
-### CSCS - Custom Request
-### CSMB - Make-on-Demand Building Blocks
-
 # Read the file line by line
 while read -r line; do
     # Need to update token after 4 hours of runtime, but updating every 3 hours for safety
@@ -162,10 +168,7 @@ while read -r line; do
 	sleep 0.6
 done < "$FILENAME"
 
-## Running:
-##Example
-# ./chemspace.sh pria_data/combined_smiles.txt 
-# ./chemspace.sh your_text_file.txt output_file.json parsed_outfile.csv -- the 3rd/4th argument is optional
+
 
 ####################################################################################################################################
 
