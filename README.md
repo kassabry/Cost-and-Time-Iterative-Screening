@@ -332,15 +332,15 @@ python aggregate_oversample.py --directory {PATH TO DIRECTORY} \
 | File | Description |
 |------|-------------|
 | `20240325-L1300-FDA-approved-Drug-Library_rdkitcan.csv` | Old FDA screening library used by the Drug Discovery facility |
-| `lifechem_1-4_diversity_set.csv` | The LifeChem diversity data set currently used by the Drug Discovery facility |
+<!-- | `lifechem_1-4_diversity_set.csv` | The LifeChem diversity data set currently used by the Drug Discovery facility | -->
 | `MedChemExpress_HY_L022_FDA_Approved_2024_01_27.csv` | The updated FDA screening library used after the original |
 | `PARSED_MedChemExpress_HY_L022_FDA_Approved_2024_01_27.csv` | The cleaned version of the updated FDA library used for the experiments |
-| `price_merged.csv` | Pria-SSB data that was used for testing of the experimental methods with pricing information  |
+<!-- | `price_merged.csv` | Pria-SSB data that was used for testing of the experimental methods with pricing information  | -->
 
-#### Subdirectories
+<!-- #### Subdirectories
 
 ##### `assays_wo_fda/`
-Bioassay datasets without FDA-approved compounds.
+Bioassay datasets without FDA-approved compounds. -->
 
 <!-- | File | Description |
 |------|-------------|
@@ -352,9 +352,9 @@ Bioassay datasets without FDA-approved compounds.
 | `AID_2417.csv` | [Description] |
 | `AID_881.csv` | [Description] |
 | `AID_902.csv` | [Description] | -->
-
+<!-- 
 ##### `fda/`
-FDA-approved compound subsets for each bioassay.
+FDA-approved compound subsets for each bioassay. -->
 
 <!-- | File | Description |
 |------|-------------|
@@ -367,8 +367,8 @@ FDA-approved compound subsets for each bioassay.
 | `FDA_AID_881.csv` | [Description] |
 | `FDA_AID_902.csv` | [Description] | -->
 
-##### `priced_assays/`
-Full bioassay datasets with pricing information included prior to splitting across FDA and non-FDA datasets.
+<!-- ##### `priced_assays/`
+Full bioassay datasets with pricing information included prior to splitting across FDA and non-FDA datasets. -->
 
 <!-- | File | Description |
 |------|-------------|
