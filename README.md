@@ -242,17 +242,18 @@ python aggregate_oversample.py --directory {PATH TO DIRECTORY} \
 #### Configuration & Environment Files
 | File | Description |
 |------|-------------|
-| `environment.yml` | [Conda environment specification] |
-| `requirements.txt` | [Pip requirements file] |
-| `Dockerfile` | [Docker container configuration] |
+| `environment.yml` | The conda environment for running the experiment |
+| `chemprop_environment.yml` | The conda environment for running Chemprop |
+| `requirements.txt` | Additional pip requirments that may have been missed during the install |
+| `Dockerfile` | Docker container configuration |
 
-#### Jupyter Notebooks
+<!-- #### Jupyter Notebooks
 | Notebook | Description |
 |----------|-------------|
 | `analyze_price_distributions.ipynb` | A jupyter notebook used to analze the distribution of prices of all the AIDs |
 | `bioassays_parsing.ipynb` | A jupyter notebook used to clean the general FDA dataset and parse the AIDs used in the experiment |
 | `generate_dag.ipynb` | Used to generate the DAG files for the HTCondor runs |
-| `merge_FDA_AIDS.ipynb` | Combines the FDA dataset with the AIDs and gives updated dataset statistics |
+| `merge_FDA_AIDS.ipynb` | Combines the FDA dataset with the AIDs and gives updated dataset statistics | -->
 
 #### Directories
 | Directory | Description |
@@ -260,16 +261,15 @@ python aggregate_oversample.py --directory {PATH TO DIRECTORY} \
 | `code/` | Main source code for the pipeline |
 | `data/` | Molecular datasets and assay data |
 | `DAG_files/` | Contains all the DAG files used for the different experiments |
-| `oversample_results/` | The initial results from our oversampling experiment |
-| `price_distributions/` | Contains the KDE plots of the price distributions for each AID |
+| `analysis_noteoboks/` | The various jupyter notebooks used to analyze/parse the data and results |
+| `figures/` | Copies of the figures used in the main text |
 | `random_seeds/` | All the text files that have the random seeds used for each experiment kept for reproducibility |
-| `rf_chemprop_tests/` | All the initial results from the activity predictor tests |
-| `old_jupyter_notebooks/` | Contains old jupyter notebooks that were used prior to making a general code function |
+| `results/` | The results that fit within the bounds of github repositories |
 ---
 
-### `code/` Directory
+<!-- ### `code/` Directory -->
 
-#### Main Pipeline Scripts
+<!-- #### Main Pipeline Scripts
 | File | Description |
 |------|-------------|
 | `run_pipeline.py` | The main code file that is used to run the experiment |
@@ -319,12 +319,12 @@ python aggregate_oversample.py --directory {PATH TO DIRECTORY} \
 #### Subdirectories
 | Directory | Description |
 |-----------|-------------|
-| `api_code/` | The necessary code files for running the APIs to get pricing information |
+| `analysis_notebooks/` | The necessary code files for running the APIs to get pricing information |
 | `pipeline_code/` | The code necessary for running the main experiment|
 | `chtc_files/` | Contains the HTCondor files that are necessary for each experiment, separated by experiment |
 | `DAG_code/` | The code files only used in the setting of the full DAG |
 
----
+--- -->
 
 ### `data/` Directory
 
