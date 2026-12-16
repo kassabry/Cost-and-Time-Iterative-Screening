@@ -1,4 +1,4 @@
-# Cost and Time Iterative Learning Chemical Screening
+# Factoring Costs Into Machine Learning-Guided Iterative Chemical Screening
 
 
 ## Table of Contents
